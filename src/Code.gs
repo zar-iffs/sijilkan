@@ -154,11 +154,50 @@ function apiUpdateEvent(id, patch) {
 }
 
 /** Buang acara daripada senarai Hub E-Sijil (fail dalam Drive TIDAK dipadam). */
-function apiRemoveEvent(id) {
+function apiRemoveEvent(id, deleteFiles) {
   const ev = getEvent_(id);
   if (ev.formId) { const t = findTrigger_(ev.formId); if (t) ScriptApp.deleteTrigger(t); }
+  if (deleteFiles) {
+    /* Folder dipindahkan ke Tong Sampah Drive (boleh dipulihkan dalam 30 hari). */
+    try { if (ev.folderId) DriveApp.getFolderById(ev.folderId).setTrashed(true); } catch (e) { /* sudah dipadam */ }
+    try {
+      const sh = logSheet_();
+      readRows_(sh).filter(l => l.acaraId === id).map(l => l._row).sort((a, b) => b - a).forEach(r => sh.deleteRow(r));
+    } catch (e) { /* log tidak kritikal */ }
+  }
   props_().deleteProperty('EV_' + id);
   return apiInit();
+}
+
+/** Senarai kehadiran (semua yang mengisi borang) sebagai PDF dalam folder program. */
+function apiAttendancePdf(id) {
+  const ev = getEvent_(id);
+  if (!ev.formId) throw new Error('Borang belum dicipta.');
+  const form = FormApp.openById(ev.formId);
+  const resp = form.getResponses();
+  if (!resp.length) throw new Error('Belum ada peserta yang mengisi borang.');
+  const heads = ['Nama', 'Emel'].concat(extraFields_(ev).map(f => f.title));
+  const rows = resp.map(r => {
+    const m = {};
+    r.getItemResponses().forEach(ir => { m[norm_(ir.getItem().getTitle())] = ir.getResponse(); });
+    const base = [m[norm_(F_NAMA)], m[norm_(F_EMEL)]];
+    const ex = extraFields_(ev).map(f => m[norm_(f.title)]);
+    return base.concat(ex).map(v => Array.isArray(v) ? v.join(', ') : String(v == null ? '' : v));
+  });
+  const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const html = '<html><head><meta charset="utf-8"><style>' +
+    'body{font-family:Arial,sans-serif;font-size:10pt;color:#111}h1{font-size:15pt;margin:0 0 4px}' +
+    'p{margin:0 0 3px;color:#444}table{border-collapse:collapse;width:100%;margin-top:14px}' +
+    'th,td{border:1px solid #999;padding:5px 7px;text-align:left;vertical-align:top}th{background:#e8eeee}' +
+    '</style></head><body><h1>Senarai Kehadiran</h1><p><b>' + e(ev.tajuk) + '</b></p>' +
+    '<p>' + e(tarikhMelayu_(ev.tarikh)) + (masaRange_(ev) ? ', ' + e(masaRange_(ev)) : '') + '</p>' +
+    '<p>Jumlah kehadiran: ' + rows.length + '</p><table><tr><th>Bil.</th>' + heads.map(h => '<th>' + e(h) + '</th>').join('') + '</tr>' +
+    rows.map((r, i) => '<tr><td>' + (i + 1) + '</td>' + r.map(c => '<td>' + e(c) + '</td>').join('') + '</tr>').join('') +
+    '</table></body></html>';
+  const pdf = HtmlService.createHtmlOutput(html).getBlob().getAs('application/pdf')
+    .setName('Senarai kehadiran – ' + safeName_(ev.tajuk) + '.pdf');
+  const file = folder_(ev).createFile(pdf);
+  return { url: file.getUrl(), downloadUrl: 'https://drive.google.com/uc?export=download&id=' + file.getId(), jumlah: rows.length };
 }
 
 /* ---------- Templat sijil ---------- */

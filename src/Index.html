@@ -242,6 +242,7 @@ var S = { me: '', events: [], cur: null, d: null, qr: '' };
 
 /* ---------- ikon & pembantu ---------- */
 var IC = {
+  file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
   award: '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
@@ -303,7 +304,8 @@ function linkBox(url, label){
 }
 var STL = { DIHANTAR: ['ok', 'Dihantar'], GAGAL: ['bad', 'Gagal'], PROSES: ['warn', 'Dalam proses'], DUPLIKAT: ['', 'Berulang'] };
 function tag(st){ var m = STL[st] || ['', st]; return '<span class="stat-pill ' + m[0] + '">' + esc(m[1]) + '</span>'; }
-function mk(n, done, isNext){ return '<span class="m ' + (done ? 'done' : isNext ? 'next' : '') + '">' + (done ? ic('check', 14) : n) + '</span>'; }
+var POS = { 1: 1, 3: 2, 4: 3, 2: 4, 5: 5 };
+function mk(n, done, isNext){ return '<span class="m ' + (done ? 'done' : isNext ? 'next' : '') + '">' + (done ? ic('check', 14) : POS[n]) + '</span>'; }
 function setQuota(q){ $('quota').textContent = q + ' emel boleh dihantar hari ini'; }
 
 /* ---------- gambar utama ---------- */
@@ -456,7 +458,7 @@ function show(d){
   var ev = d.ev, L = d.links;
   var s2 = !!ev.templateId, s3 = !!ev.meetUrl, s4 = !!ev.formId, s5 = d.autoActive;
   var st = [true, s2, s3, s4, s5], doneN = st.filter(Boolean).length;
-  var next = !s2 ? 2 : !s3 ? 3 : !s4 ? 4 : !s5 ? 5 : 0;
+  var next = !s3 ? 3 : !s4 ? 4 : !s2 ? 2 : !s5 ? 5 : 0;
   var names = { 2: 'Templat sijil', 3: 'Pautan sesi', 4: 'Kehadiran', 5: 'Sijil automatik' };
 
   $('head').innerHTML = '<div class="ehead"><button class="back" onclick="back()">' + ic('left') + 'Semua program</button>' +
@@ -466,14 +468,16 @@ function show(d){
     '<div class="prog"><div class="tr"><i style="width:' + (doneN / 5 * 100) + '%"></i></div><div class="pt"><span>' + doneN + ' daripada 5 langkah siap</span>' +
     (next ? '<button class="lnk" onclick="go(' + next + ')">Seterusnya: ' + names[next] + '</button>' : '<span>Semua sedia. Kongsi pautan pada hari program.</span>') + '</div></div></div>';
 
-  var steps = [[1, 'Program'], [2, 'Templat sijil'], [3, 'Pautan sesi'], [4, 'Kehadiran'], [5, 'Sijil automatik']];
+  var steps = [[1, 'Program'], [3, 'Pautan sesi'], [4, 'Kehadiran'], [2, 'Templat sijil'], [5, 'Sijil automatik']];
+  var stOf = { 1: true, 2: s2, 3: s3, 4: s4, 5: s5 };
   var rail = '<nav class="rail" aria-label="Langkah">' + steps.map(function(s, i){
-    return '<button class="ri" onclick="go(' + s[0] + ')">' + mk(s[0], st[i], next === s[0]) + '<span>' + s[1] + '</span></button>'; }).join('') +
+    return '<button class="ri" onclick="go(' + s[0] + ')">' + mk(s[0], stOf[s[0]], next === s[0]) + '<span>' + s[1] + '</span></button>'; }).join('') +
     '<button class="ri" onclick="go(6)"><span class="m plain">' + ic('users', 16) + '</span><span>Peserta</span></button></nav>';
 
   var h = '';
 
   /* 1. program */
+  h += '\u00011\u0001';
   h += '<section class="panel" id="p1"><div class="ph">' + mk(1, true) + '<h2>Maklumat program</h2>' +
     '<a class="btn sec sm" href="' + esc(L.folder) + '">' + ic('folder', 15) + 'Folder Drive</a></div><div class="pb">' +
     '<p class="lead" style="margin:0">Program dicipta dan folder khas disediakan dalam Google Drive anda. Tajuk, tarikh dan masa digunakan pada sijil, pautan dan hebahan.</p>' +
@@ -483,10 +487,11 @@ function show(d){
       '<div><label for="e_mula">Mula</label><input id="e_mula" type="time" value="' + esc(ev.mula) + '"></div>' +
       '<div><label for="e_tamat">Tamat</label><input id="e_tamat" type="time" value="' + esc(ev.tamat) + '"></div></div>' +
       '<div class="row"><button class="btn" onclick="saveSet(\'sesi\')">' + ic('save', 16) + 'Simpan</button>' +
-      '<button class="btn danger" onclick="removeEv()">' + ic('trash', 16) + 'Buang daripada senarai</button></div>') +
+      '<button class="btn danger" onclick="removeEv()">' + ic('trash', 16) + 'Padam program</button></div>') +
     '</div></section>';
 
   /* 2. templat */
+  h += '\u00012\u0001';
   h += '<section class="panel" id="p2"><div class="ph">' + mk(2, s2, next === 2) + '<h2>Templat sijil</h2>' +
     '<span class="stat-pill ' + (s2 ? 'ok' : '') + '">' + (s2 ? 'Sedia' : 'Belum ditetapkan') + '</span></div><div class="pb">';
   if (s2) {
@@ -508,6 +513,7 @@ function show(d){
   h += '</div></section>';
 
   /* 3. pautan sesi + hebahan */
+  h += '\u00013\u0001';
   h += '<section class="panel" id="p3"><div class="ph">' + mk(3, s3, next === 3) + '<h2>Pautan sesi</h2>' +
     '<span class="stat-pill ' + (s3 ? 'ok' : '') + '">' + (s3 ? 'Ada pautan' : 'Belum ada') + '</span></div><div class="pb">';
   if (s3) {
@@ -525,6 +531,7 @@ function show(d){
   h += '</div></section>';
 
   /* 4. kehadiran */
+  h += '\u00014\u0001';
   h += '<section class="panel" id="p4"><div class="ph">' + mk(4, s4, next === 4) + '<h2>Borang kehadiran dan kod QR</h2>';
   if (s4) h += '<span class="stat-pill ' + (d.accepting ? 'ok' : 'bad') + '">' + (d.accepting ? 'Dibuka' : 'Ditutup') + '</span>';
   h += '</div><div class="pb">';
@@ -553,6 +560,7 @@ function show(d){
 
   /* 5. automatik */
   var ready = s2 && s4;
+  h += '\u00015\u0001';
   h += '<section class="panel" id="p5"><div class="ph">' + mk(5, s5, next === 5) + '<h2>Sijil automatik</h2>' +
     '<span class="stat-pill ' + (s5 ? 'ok' : '') + '">' + (s5 ? 'Aktif' : 'Tidak aktif') + '</span></div><div class="pb">' +
     '<p class="lead">Apabila aktif, setiap peserta yang menghantar borang akan menerima sijil PDF di emel dalam masa kira-kira seminit.</p>' +
@@ -569,9 +577,11 @@ function show(d){
 
   /* peserta */
   var c = d.counts;
+  h += '\u00016\u0001';
   h += '<section class="panel" id="p6"><div class="ph"><span class="m plain">' + ic('users', 18) + '</span><h2>Peserta dan sijil</h2></div><div class="pb">' +
     '<div class="stats"><div><b>' + d.responses + '</b><span>Mengisi borang</span></div><div><b class="okc">' + c.DIHANTAR + '</b><span>Sijil dihantar</span></div>' +
     '<div><b' + (c.GAGAL ? ' class="bad"' : '') + '>' + c.GAGAL + '</b><span>Gagal</span></div><div><b>' + (c.DUPLIKAT || 0) + '</b><span>Isian berulang</span></div></div>' +
+    (d.responses ? '<div class="row"><button class="btn sec" onclick="attPdf()">' + ic('file', 16) + 'Muat turun senarai kehadiran (PDF)</button></div><div id="att_out"></div>' : '') +
     (s4 && s2 ? '<div class="row"><button class="btn sec" onclick="pending()">' + ic('refresh', 16) + 'Hantar kepada yang belum dapat atau gagal</button></div>' : '') +
     '<details class="plain"><summary>Hantar sijil secara manual (peserta terlepas borang)</summary><div class="grid" style="margin-top:4px">' +
     '<div><label for="m_nama">Nama penuh</label><input id="m_nama"></div><div><label for="m_emel">Emel</label><input id="m_emel" type="email"></div></div>' +
@@ -588,6 +598,9 @@ function show(d){
   }
   h += '</div></section>';
 
+  var parts = h.split('\u0001'), pm = {};
+  for (var q = 1; q < parts.length; q += 2) pm[parts[q]] = parts[q + 1];
+  h = parts[0] + ['1', '3', '4', '2', '5', '6'].map(function(k){ return pm[k] || ''; }).join('');
   $('app').innerHTML = '<div class="layout">' + rail + '<div class="panels">' + h + '</div></div>';
   if (s4) drawQr(ev.formShortUrl || ev.formUrl, ev.tajuk);
   window.scrollTo(0, 0);
@@ -645,8 +658,14 @@ function saveSet(kind){
   call('Menyimpan…', 'apiUpdateEvent', S.cur, p).then(function(d){ show(d); toast('Disimpan'); });
 }
 function removeEv(){
-  if (!confirm('Buang program ini daripada senarai? Fail dalam Google Drive (templat, borang, sijil) tidak dipadam.')) return;
-  call('Membuang…', 'apiRemoveEvent', S.cur).then(function(d){ S.events = d.events; home(); });
+  if (!confirm('Padam program ini?\n\nFolder Drive program (borang, templat, sijil) akan dipindahkan ke Tong Sampah dan boleh dipulihkan dalam 30 hari. Sijil yang telah dihantar kepada peserta tidak terjejas.')) return;
+  call('Memadam…', 'apiRemoveEvent', S.cur, true).then(function(d){ S.events = d.events; home(); toast('Program dipadam'); });
+}
+function attPdf(){
+  call('Menjana PDF…', 'apiAttendancePdf', S.cur).then(function(r){
+    $('att_out').innerHTML = '<div class="row" style="margin-top:8px"><a class="btn" href="' + esc(r.downloadUrl) + '">' + ic('download', 16) + 'Muat turun PDF (' + r.jumlah + ' peserta)</a>' +
+      '<a class="btn sec" href="' + esc(r.url) + '" target="_blank" rel="noopener">Buka dalam Drive</a></div>';
+  });
 }
 
 /* ---------- QR ---------- */
