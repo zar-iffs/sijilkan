@@ -197,6 +197,7 @@ function apiAttendancePdf(id) {
   const info = [['Tajuk', ev.tajuk], ['Tarikh', tarikhMelayu_(ev.tarikh)], ['Masa', masaRange_(ev)]];
   if (tempatText_(ev)) info.push([tempatLabel_(ev), tempatText_(ev)]);
   info.push(['Jumlah kehadiran', rows.length + ' orang']);
+  const now = Utilities.formatDate(new Date(), TZ, 'd/M/yyyy, h:mm a');
   const wNum = 6, wNama = extras.length ? 36 : 94;
   const wExtra = extras.length ? Math.floor((100 - wNum - wNama) / extras.length) : 0;
   const widths = [wNum, wNama].concat(extras.map(() => wExtra));
@@ -210,13 +211,14 @@ function apiAttendancePdf(id) {
     'table.info td.k{width:120px;font-weight:bold}table.info td.c{width:10px}' +
     'table.list{border-collapse:collapse;width:100%;table-layout:fixed}' +
     'table.list th,table.list td{border:1px solid #000;padding:5px 6px;text-align:left;vertical-align:top;font-size:9.5pt;word-wrap:break-word}' +
+    '.foot{margin-top:18px;font-size:8pt;color:#555}' +
     'table.list th{background:#e6e6e6;font-weight:bold}td.n,th.n{text-align:center}' +
         '</style></head><body>' +
     '<h1>SENARAI KEHADIRAN</h1><p class="sub">&nbsp;</p>' +
     '<table class="info">' + info.map(r => '<tr><td class="k">' + e(r[0]) + '</td><td class="c">:</td><td>' + e(r[1]) + '</td></tr>').join('') + '</table>' +
     '<table class="list"><tr>' + heads.map((h, i) => '<th' + (i === 0 ? ' class="n"' : '') + ' style="width:' + widths[i] + '%">' + e(h) + '</th>').join('') + '</tr>' +
     rows.map((r, i) => '<tr><td class="n">' + (i + 1) + '</td>' + r.map(c => '<td>' + e(c) + '</td>').join('') + '</tr>').join('') +
-    '</table></body></html>';
+    '</table><p class="foot">Dijana daripada rekod borang kehadiran pada ' + e(now) + '.</p></body></html>';
 
   const pdf = HtmlService.createHtmlOutput(html).getBlob().getAs('application/pdf')
     .setName('Senarai kehadiran – ' + safeName_(ev.tajuk) + '.pdf');
