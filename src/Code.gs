@@ -222,7 +222,10 @@ function apiAttendancePdf(id) {
 
   const pdf = HtmlService.createHtmlOutput(html).getBlob().getAs('application/pdf')
     .setName('Senarai kehadiran – ' + safeName_(ev.tajuk) + '.pdf');
-  const file = folder_(ev).createFile(pdf);
+  const fo = folder_(ev), nm = pdf.getName();
+  const lama = fo.getFilesByName(nm);
+  while (lama.hasNext()) lama.next().setTrashed(true); /* simpan satu versi terkini sahaja */
+  const file = fo.createFile(pdf);
   return { url: file.getUrl(), downloadUrl: 'https://drive.google.com/uc?export=download&id=' + file.getId(), jumlah: rows.length };
 }
 
