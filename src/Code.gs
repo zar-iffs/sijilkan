@@ -1,5 +1,5 @@
 /**
- * Hub E-Sijil — satu tempat untuk: pautan Google Meet, borang kehadiran + QR,
+ * Sijilkan — satu tempat untuk: pautan Google Meet, borang kehadiran + QR,
  * dan e-sijil automatik (templat Google Slides / PPTX / Canva) yang dihantar
  * ke emel peserta sebaik sahaja borang diisi.
  *
@@ -7,7 +7,7 @@
  * Versi 1.0 — Disember 2026
  */
 
-const APP_NAME = 'Hub E-Sijil';
+const APP_NAME = 'Sijilkan';
 const TZ = 'Asia/Kuala_Lumpur';
 const F_NAMA = 'Nama Penuh';
 const F_EMEL = 'Emel';
@@ -154,7 +154,7 @@ function apiUpdateEvent(id, patch) {
   return apiGetEvent(id);
 }
 
-/** Buang acara daripada senarai Hub E-Sijil (fail dalam Drive TIDAK dipadam). */
+/** Padam program. Jika deleteFiles benar, folder program dipindahkan ke Tong Sampah Drive. */
 function apiRemoveEvent(id, deleteFiles) {
   const ev = getEvent_(id);
   if (ev.formId) { const t = findTrigger_(ev.formId); if (t) ScriptApp.deleteTrigger(t); }

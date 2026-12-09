@@ -1,4 +1,4 @@
-# Hub E-Sijil
+# Sijilkan
 
 Satu tempat untuk urus program: pautan sesi dalam talian, borang kehadiran dengan kod QR, dan e-sijil automatik yang diemel sebaik sahaja peserta mengisi borang.
 

@@ -4,7 +4,7 @@
 <base target="_blank">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Hub E-Sijil</title>
+<title>Sijilkan</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
@@ -243,7 +243,7 @@ tr:last-child td{border-bottom:0}
     <div class="bar">
       <div class="brand">
         <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10.5 21 8 30l8-3.4L24 30l-2.5-9z" fill="#A97D24"/><circle cx="16" cy="13" r="11" fill="#C79A3B"/><circle cx="16" cy="13" r="7.6" fill="none" stroke="#0B3F42" stroke-width="1.5"/><path d="m12.3 13.2 2.6 2.6 5-5.2" fill="none" stroke="#0B3F42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        Hub E-Sijil
+        Sijilkan
       </div>
       <span class="pill-top" id="who">…</span>
       <span class="pill-top q" id="quota" title="Baki emel yang boleh dihantar hari ini">…</span>
@@ -387,7 +387,7 @@ function home(){
     '<div class="hero-art">' + heroArt() + '</div></div>';
   var h = '<div class="sec-h"><h2>Program anda</h2></div>';
   if (!S.events.length) {
-    h += '<div class="panel empty"><h3>Belum ada program</h3><p>Cipta program pertama anda. Hub E-Sijil akan memandu anda dari templat sijil sehingga sijil sampai ke emel peserta.</p>' +
+    h += '<div class="panel empty"><h3>Belum ada program</h3><p>Cipta program pertama anda. Sijilkan akan memandu anda dari templat sijil sehingga sijil sampai ke emel peserta.</p>' +
       '<button class="btn" onclick="newForm()">' + ic('plus') + 'Cipta program</button></div>';
   } else {
     h += '<div class="panel plist">' + S.events.map(function(e){
@@ -399,7 +399,7 @@ function home(){
         '<span class="stat-pill">' + e.sent + ' sijil dihantar</span>' + ic('right', 20) + '</button>';
     }).join('') + '</div>';
   }
-  h += '<div class="foot"><a href="' + esc(S.folderUrl) + '">' + ic('folder', 16) + 'Folder Hub E-Sijil dalam Drive</a><a href="' + esc(S.logUrl) + '">' + ic('list', 16) + 'Log semua sijil</a></div>';
+  h += '<div class="foot"><a href="' + esc(S.folderUrl) + '">' + ic('folder', 16) + 'Folder Sijilkan dalam Drive</a><a href="' + esc(S.logUrl) + '">' + ic('list', 16) + 'Log semua sijil</a></div>';
   $('app').innerHTML = h;
   window.scrollTo(0, 0);
 }
