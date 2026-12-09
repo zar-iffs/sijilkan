@@ -1,87 +1,277 @@
 <!DOCTYPE html>
-<html>
+<html lang="ms">
 <head>
 <base target="_blank">
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Hub E-Sijil</title>
-<meta name="claude:search" content="Hub E-Sijil is a step-by-step dashboard for running a course, workshop or seminar. A host sets up a certificate template, a meeting link, an attendance form with a QR code and automatic e-certificates, then follows the participant list. Clean green and white cards with numbered steps. Also known as an event attendance and certificate manager.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Source+Serif+4:opsz,wght@8..60,500;8..60,600&display=swap" rel="stylesheet">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <style>
-  :root{--bg:#f5f6f8;--card:#fff;--ink:#1d2433;--mute:#6b7280;--line:#e5e7eb;--pri:#0f6b5c;--pri2:#e7f3f0;
-        --ok:#15803d;--okbg:#dcfce7;--bad:#b91c1c;--badbg:#fee2e2;--warn:#a16207;--warnbg:#fef3c7;--r:14px}
-  *{box-sizing:border-box}
-  body{margin:0;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--ink)}
-  header{background:var(--pri);color:#fff;padding:14px 18px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}
-  header h1{font-size:19px;margin:0;flex:1}
-  header small{opacity:.85}
-  .pill{background:rgba(255,255,255,.18);padding:3px 10px;border-radius:99px;font-size:13px}
-  main{max-width:860px;margin:0 auto;padding:16px}
-  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px 18px;margin-bottom:14px}
-  .card h2{font-size:17px;margin:0 0 4px;display:flex;align-items:center;gap:10px}
-  .num{width:28px;height:28px;border-radius:50%;background:var(--line);color:var(--ink);display:inline-flex;align-items:center;justify-content:center;font-weight:700;font-size:14px;flex:none}
-  .done .num{background:var(--ok);color:#fff}
-  .hint{color:var(--mute);font-size:13.5px;margin:2px 0 12px}
-  button,.btn{font:inherit;border:0;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--pri);color:#fff;font-weight:600;text-decoration:none;display:inline-block}
-  button.sec,.btn.sec{background:var(--pri2);color:var(--pri)}
-  button.ghost{background:transparent;color:var(--mute);border:1px solid var(--line)}
-  button.danger{background:var(--badbg);color:var(--bad)}
-  button.big{padding:14px 22px;font-size:16px}
-  button:disabled{opacity:.5;cursor:not-allowed}
-  .row{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin:8px 0}
-  label{display:block;font-size:13px;color:var(--mute);margin:10px 0 4px;font-weight:600}
-  input,textarea,select{font:inherit;width:100%;padding:10px 12px;border:1px solid var(--line);border-radius:10px;background:#fff}
-  textarea{min-height:90px}
-  .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px}
-  .ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
-  .tag{display:inline-block;font-size:12px;padding:2px 9px;border-radius:99px;font-weight:600}
-  .t-ok{background:var(--okbg);color:var(--ok)}.t-bad{background:var(--badbg);color:var(--bad)}
-  .t-warn{background:var(--warnbg);color:var(--warn)}.t-mute{background:var(--line);color:var(--mute)}
-  .linkbox{display:flex;gap:8px;align-items:center;background:var(--bg);border-radius:10px;padding:8px 10px;margin:6px 0;word-break:break-all}
-  .linkbox a{flex:1;color:var(--pri);font-weight:600}
-  .ev{display:flex;gap:12px;align-items:center;cursor:pointer}
-  .ev:hover{border-color:var(--pri)}
-  .ev .t{flex:1}.ev b{font-size:16px}
-  .steps{display:flex;gap:4px;margin-top:6px}
-  .steps i{width:22px;height:6px;border-radius:3px;background:var(--line)}.steps i.on{background:var(--ok)}
-  .notice{background:var(--warnbg);color:#713f12;border-radius:10px;padding:10px 12px;font-size:13.5px;margin:8px 0}
-  .good{background:var(--okbg);color:#14532d}
-  .stats{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:8px 0}
-  .stat{background:var(--bg);border-radius:10px;padding:10px;text-align:center}
-  .stat b{display:block;font-size:22px}
-  table{width:100%;border-collapse:collapse;font-size:13.5px}
-  th,td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
-  th{color:var(--mute);font-weight:600}
-  .qr img{max-width:260px;width:100%;border:1px solid var(--line);border-radius:10px}
-  details summary{cursor:pointer;font-weight:600;color:var(--pri);padding:4px 0}
-  .switch{display:flex;align-items:center;gap:14px;padding:12px;border-radius:12px;background:var(--bg)}
-  .dot{width:14px;height:14px;border-radius:50%;background:#9ca3af}.dot.on{background:#22c55e;box-shadow:0 0 0 4px #bbf7d0}
-  .hidden{display:none!important}
-  #busy{position:fixed;inset:0;background:rgba(15,23,42,.45);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:9;gap:14px;text-align:center;padding:20px}
-  .spin{width:42px;height:42px;border:4px solid rgba(255,255,255,.3);border-top-color:#fff;border-radius:50%;animation:s 1s linear infinite}
-  @keyframes s{to{transform:rotate(360deg)}}
-  #toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:#111827;color:#fff;padding:11px 18px;border-radius:10px;opacity:0;transition:.25s;z-index:10;max-width:90%}
-  #toast.show{opacity:1}#toast.err{background:var(--bad)}
-  @media(max-width:560px){.stats{grid-template-columns:repeat(2,1fr)}main{padding:10px}}
+:root{
+  --ink:#12262B; --teal:#0B3F42; --teal2:#0F5A5C; --tealsoft:#E3F0EF;
+  --gold:#C79A3B; --golddk:#A97D24; --goldsoft:#F7ECD4;
+  --paper:#F3F6F6; --card:#fff; --line:#D9E2E2; --line2:#C5D1D1; --mute:#566A6D;
+  --ok:#1E7B4F; --okbg:#E1F3E9; --bad:#B3261E; --badbg:#FBE5E3; --warn:#8A5A00; --warnbg:#FBF0D6;
+  --serif:'Source Serif 4',Georgia,'Times New Roman',serif;
+  --sans:'Plus Jakarta Sans',system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--teal2)}
+.wrap{max-width:1080px;margin:0 auto;padding:0 20px}
+.ic{flex:none;vertical-align:-3px}
+:focus-visible{outline:2px solid var(--gold);outline-offset:2px}
+
+/* ---- kepala halaman ---- */
+.top{background:var(--teal);color:#fff}
+.bar{display:flex;align-items:center;gap:10px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:10px;font:600 20px var(--serif);flex:1;letter-spacing:.005em}
+.pill-top{background:rgba(255,255,255,.12);border-radius:99px;padding:4px 12px;font-size:12.5px;font-weight:500;max-width:46vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hero{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:16px;align-items:center;padding:22px 0 44px}
+.hero h1{font:600 clamp(34px,5.2vw,54px)/1.04 var(--serif);letter-spacing:-.012em;margin:0 0 16px;max-width:13ch}
+.hero p{margin:0 0 24px;max-width:44ch;color:rgba(255,255,255,.8);font-size:16.5px;line-height:1.6}
+.hero-art svg{width:100%;height:auto;display:block;overflow:visible}
+.ehead{padding:4px 0 28px}
+.back{background:none;border:0;color:rgba(255,255,255,.78);font:500 14px var(--sans);padding:6px 0;cursor:pointer;display:inline-flex;align-items:center;gap:4px}
+.back:hover{color:#fff}
+.ehead h1{font:600 clamp(26px,4vw,36px)/1.12 var(--serif);margin:8px 0 12px;max-width:26ch;letter-spacing:-.008em}
+.meta{display:flex;flex-wrap:wrap;gap:8px 18px;color:rgba(255,255,255,.84);font-size:14px}
+.meta span{display:inline-flex;align-items:center;gap:7px}
+.prog{margin-top:20px;max-width:520px}
+.prog .tr{height:5px;background:rgba(255,255,255,.18);border-radius:3px;overflow:hidden}
+.prog .tr i{display:block;height:100%;background:var(--gold);border-radius:3px;transition:width .5s}
+.prog .pt{margin-top:9px;font-size:13.5px;color:rgba(255,255,255,.84);display:flex;flex-wrap:wrap;gap:4px 14px;align-items:center}
+.lnk{background:none;border:0;color:var(--gold);font:600 13.5px var(--sans);padding:0;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+/* ---- butang ---- */
+.btn,button.btn{font:600 14px var(--sans);border:1px solid transparent;border-radius:10px;padding:10px 16px;cursor:pointer;background:var(--teal2);color:#fff;text-decoration:none;display:inline-flex;align-items:center;gap:8px;line-height:1.2;transition:background .15s,border-color .15s}
+.btn:hover{background:var(--teal)}
+.btn.gold{background:var(--gold);color:var(--ink)}
+.btn.gold:hover{background:#D3A94C}
+.btn.lg{padding:14px 22px;font-size:15.5px;border-radius:12px}
+.btn.sec{background:#fff;color:var(--teal2);border-color:var(--line2)}
+.btn.sec:hover{background:var(--tealsoft);border-color:var(--teal2)}
+.btn.soft{background:var(--tealsoft);color:var(--teal)}
+.btn.danger{background:#fff;color:var(--bad);border-color:#EBC3BF}
+.btn.danger:hover{background:var(--badbg)}
+.btn.sm{padding:7px 11px;font-size:13px;border-radius:8px}
+.btn:disabled{opacity:.45;cursor:not-allowed}
+.icon-btn{background:#fff;border:1px solid var(--line2);border-radius:8px;width:34px;height:34px;display:inline-grid;place-items:center;cursor:pointer;color:var(--teal2);flex:none}
+.icon-btn:hover{background:var(--tealsoft)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:14px}
+
+/* ---- susun atur ---- */
+main.wrap{padding-top:24px;padding-bottom:64px}
+.layout{display:grid;grid-template-columns:216px minmax(0,1fr);gap:28px;align-items:start}
+.rail{position:sticky;top:16px;display:flex;flex-direction:column;gap:2px}
+.ri{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-radius:10px;padding:9px 10px;font:500 14px var(--sans);color:var(--ink);cursor:pointer}
+.ri:hover{background:#E6ECEC}
+.ri.next{background:#fff;box-shadow:inset 0 0 0 1px var(--line)}
+.m{width:26px;height:26px;border-radius:50%;border:1.5px solid var(--line2);display:inline-grid;place-items:center;font:700 12px var(--sans);color:var(--mute);flex:none;background:#fff}
+.m.done{background:var(--teal2);border-color:var(--teal2);color:#fff}
+.m.next{border-color:var(--gold);background:var(--goldsoft);color:var(--ink)}
+.m.plain{border-color:transparent;background:none}
+.panels{min-width:0}
+
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:16px;scroll-margin-top:16px}
+.ph{display:flex;align-items:center;gap:12px;padding:15px 20px;border-bottom:1px solid var(--line)}
+.ph h2{font:600 17px/1.3 var(--sans);margin:0;flex:1}
+.pb{padding:20px}
+.lead{margin:0 0 14px;color:var(--mute);font-size:14px;max-width:62ch}
+.hint{color:var(--mute);font-size:13px;margin:10px 0 0}
+.stat-pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--paper);color:var(--mute)}
+.stat-pill.ok{background:var(--okbg);color:var(--ok)}
+.stat-pill.bad{background:var(--badbg);color:var(--bad)}
+.stat-pill.warn{background:var(--warnbg);color:var(--warn)}
+.stat-pill.gold{background:var(--goldsoft);color:#6B4E10}
+.stat-pill::before{content:"";width:6px;height:6px;border-radius:50%;background:currentColor;opacity:.8}
+
+/* ---- borang ---- */
+label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
+label.cb{display:flex;gap:9px;align-items:center;font-weight:500;margin-top:14px}
+input,select,textarea{font:inherit;color:var(--ink);width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:9px;background:#fff}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal2);padding:0}
+input[type=file]{padding:8px;background:var(--paper)}
+input:focus,textarea:focus,select:focus{border-color:var(--teal2);outline:2px solid rgba(199,154,59,.5);outline-offset:0}
+textarea{min-height:96px;resize:vertical}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:0 14px}
+.grid .full{grid-column:1/-1}
+.two{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.opt{border:1px solid var(--line);border-radius:12px;padding:4px 14px 14px;background:#fff}
+.opt h3{font:600 14px var(--sans);margin:12px 0 0}
+.opt .row{margin-top:10px}
+
+details.set{border-top:1px solid var(--line);margin:20px -20px -20px;padding:0 20px}
+details.set summary{cursor:pointer;list-style:none;padding:14px 0;font-weight:600;font-size:14px;color:var(--teal2);display:flex;align-items:center;gap:8px}
+details.set summary::-webkit-details-marker{display:none}
+details.set summary .chev{margin-left:auto;transition:transform .2s}
+details.set[open] summary .chev{transform:rotate(90deg)}
+details.set .in{padding:0 0 20px}
+details.plain{margin-top:14px}
+details.plain summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--teal2)}
+
+/* ---- pautan, tag ---- */
+.lb{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:5px 5px 5px 12px;margin-top:10px}
+.lb a{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
+.lb a:hover{text-decoration:underline}
+.tg{border:1px solid var(--line);border-radius:12px;margin-top:18px;overflow:hidden}
+.tg-h{padding:12px 14px;background:var(--paper);font-size:13px;color:var(--mute)}
+.tg-r{display:grid;grid-template-columns:136px minmax(0,1fr);gap:8px 12px;padding:11px 14px;border-top:1px solid var(--line);align-items:center}
+.tg-r dt{font-size:13px;font-weight:600;color:var(--ink)}
+.tg-r dd{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.tc{font:600 12px ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;background:var(--tealsoft);color:var(--teal);border:1px solid transparent;border-radius:7px;padding:5px 9px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tc:hover{border-color:var(--teal2)}
+.tc.req{background:var(--goldsoft);color:#5B4209}
+.tc.req:hover{border-color:var(--gold)}
+.tg-r small{color:var(--mute);font-size:12px}
+.finder{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}
+.finder .t{font-size:13px;font-weight:600;margin-right:4px}
+.rec{background:var(--gold);color:var(--ink);font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:2px}
+.inset{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:18px}
+.inset h3{font:600 14px var(--sans);margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.inset textarea{background:#fff;min-height:150px;margin-top:8px}
+.note{border-radius:10px;padding:11px 13px;font-size:13.5px;margin-top:12px;background:var(--warnbg);color:#5C3C00}
+.note.ok{background:var(--okbg);color:#14532D}
+.tagres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+
+/* ---- kehadiran ---- */
+.split{display:grid;grid-template-columns:minmax(0,1fr) 250px;gap:22px;align-items:start}
+.qr img{width:100%;height:auto;display:block;border:1px solid var(--line);border-radius:12px}
+.sw{display:flex;align-items:center;gap:16px;border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.sw .tx{flex:1}
+.sw b{display:block;font-size:15px}
+.sw span{color:var(--mute);font-size:13px}
+.sw .dot{width:12px;height:12px;border-radius:50%;background:#A9B6B7;flex:none}
+.sw.on{border-color:#B5DDC5;background:#F4FBF7}
+.sw.on .dot{background:#22A15B;box-shadow:0 0 0 4px #BDE8CF}
+
+/* ---- peserta ---- */
+.stats{display:grid;grid-template-columns:repeat(4,1fr);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.stats div{padding:13px 16px;border-right:1px solid var(--line)}
+.stats div:last-child{border-right:0}
+.stats b{display:block;font:600 26px/1.1 var(--serif)}
+.stats span{font-size:12.5px;color:var(--mute)}
+.tbl{overflow-x:auto;margin-top:16px}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--mute);font-weight:600;font-size:12.5px;padding:8px 8px;border-bottom:1px solid var(--line);white-space:nowrap}
+td{padding:9px 8px;border-bottom:1px solid #EAF0F0;vertical-align:top}
+tr:last-child td{border-bottom:0}
+
+/* ---- senarai program ---- */
+.sec-h{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 16px}
+.sec-h h2{font:600 26px var(--serif);margin:0}
+.plist{overflow:hidden}
+.prow{display:flex;align-items:center;gap:16px;width:100%;text-align:left;background:#fff;border:0;border-bottom:1px solid var(--line);padding:16px 20px;cursor:pointer;font:inherit;color:inherit}
+.prow:last-child{border-bottom:0}
+.prow:hover{background:#F8FBFB}
+.prow .t{flex:1;min-width:0}
+.prow b{display:block;font-size:15.5px}
+.prow .d{color:var(--mute);font-size:13px;margin-top:2px}
+.segs{display:flex;gap:3px;margin-top:9px}
+.segs i{width:26px;height:5px;border-radius:3px;background:var(--line)}
+.segs i.on{background:var(--teal2)}
+.empty{text-align:center;padding:44px 22px}
+.empty h3{font:600 22px var(--serif);margin:0 0 8px}
+.empty p{margin:0 auto 20px;max-width:46ch;color:var(--mute)}
+.foot{display:flex;flex-wrap:wrap;gap:8px 20px;justify-content:center;margin-top:22px;font-size:13.5px}
+.foot a{display:inline-flex;align-items:center;gap:6px;text-decoration:none;font-weight:600}
+
+/* ---- hero: satu gerak masuk ---- */
+.a1,.a2,.a3{animation:settle .8s cubic-bezier(.2,.7,.2,1) both}
+.a2{animation-delay:.14s}.a3{animation-delay:.28s}
+@keyframes settle{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:none}}
+.shadow{filter:drop-shadow(0 14px 20px rgba(0,0,0,.28))}
+
+/* ---- lapisan lain ---- */
+#busy{position:fixed;inset:0;background:rgba(11,63,66,.55);display:flex;flex-direction:column;align-items:center;justify-content:center;color:#fff;z-index:20;gap:14px;text-align:center;padding:20px}
+.spin{width:40px;height:40px;border:4px solid rgba(255,255,255,.3);border-top-color:var(--gold);border-radius:50%;animation:s 1s linear infinite}
+@keyframes s{to{transform:rotate(360deg)}}
+#toast{position:fixed;left:50%;bottom:22px;transform:translateX(-50%);background:var(--ink);color:#fff;padding:11px 18px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .25s;z-index:30;max-width:90%;font-size:14px}
+#toast.show{opacity:1}#toast.err{background:var(--bad)}
+.hidden{display:none!important}
+.bad{color:var(--bad);font-weight:600}.okc{color:var(--ok)}
+
+@media (max-width:900px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  .rail{position:sticky;top:0;z-index:6;flex-direction:row;overflow-x:auto;background:var(--paper);padding:8px 0;margin:-8px 0 8px;gap:6px}
+  .ri{width:auto;white-space:nowrap;border:1px solid var(--line);background:#fff;padding:7px 12px 7px 8px;border-radius:99px}
+  .hero{grid-template-columns:minmax(0,1fr);padding-bottom:30px}
+  .hero-art{max-width:460px}
+}
+@media (max-width:640px){
+  .wrap{padding:0 14px}
+  .split{grid-template-columns:minmax(0,1fr)}
+  .qr{max-width:260px}
+  .tg-r{grid-template-columns:minmax(0,1fr)}
+  .stats{grid-template-columns:repeat(2,1fr)}
+  .stats div:nth-child(2){border-right:0}
+  .stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
+  .pb{padding:16px}.ph{padding:14px 16px}
+  details.set{margin:18px -16px -16px;padding:0 16px}
+  .prow{padding:14px 16px}
+  .segs i{width:20px}
+  .pill-top.q{display:none}
+}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
 </style>
 </head>
 <body>
-<header>
-  <h1>🎓 Hub E-Sijil</h1>
-  <span class="pill" id="who">…</span>
-  <span class="pill" id="quota" title="Baki emel yang boleh dihantar hari ini">✉️ …</span>
+<header class="top">
+  <div class="wrap">
+    <div class="bar">
+      <div class="brand">
+        <svg width="30" height="30" viewBox="0 0 32 32" aria-hidden="true"><path d="M10.5 21 8 30l8-3.4L24 30l-2.5-9z" fill="#A97D24"/><circle cx="16" cy="13" r="11" fill="#C79A3B"/><circle cx="16" cy="13" r="7.6" fill="none" stroke="#0B3F42" stroke-width="1.5"/><path d="m12.3 13.2 2.6 2.6 5-5.2" fill="none" stroke="#0B3F42" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"/></svg>
+        Hub E-Sijil
+      </div>
+      <span class="pill-top" id="who">…</span>
+      <span class="pill-top q" id="quota" title="Baki emel yang boleh dihantar hari ini">…</span>
+    </div>
+    <div id="head"></div>
+  </div>
 </header>
-<main id="app"><div class="card">Memuatkan…</div></main>
-<div id="busy" class="hidden"><div class="spin"></div><div id="busyMsg"></div></div>
-<div id="toast"></div>
+<main class="wrap" id="app"><div class="panel"><div class="pb">Memuatkan…</div></div></main>
+<div id="busy" class="hidden" role="status"><div class="spin"></div><div id="busyMsg"></div></div>
+<div id="toast" role="status"></div>
 
 <script>
 var S = { me: '', events: [], cur: null, d: null, qr: '' };
 
-/* ---------- helpers ---------- */
+/* ---------- ikon & pembantu ---------- */
+var IC = {
+  calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
+  clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+  award: '<circle cx="12" cy="8" r="7"/><polyline points="8.21 13.89 7 23 12 20 17 23 15.79 13.88"/>',
+  video: '<polygon points="23 7 16 12 23 17 23 7"/><rect x="1" y="5" width="15" height="14" rx="2" ry="2"/>',
+  mail: '<path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/>',
+  copy: '<rect x="9" y="9" width="13" height="13" rx="2" ry="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/>',
+  ext: '<path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>',
+  check: '<polyline points="20 6 9 17 4 12"/>',
+  sliders: '<line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/>',
+  upload: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>',
+  download: '<path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/>',
+  eye: '<path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/>',
+  refresh: '<polyline points="23 4 23 10 17 10"/><path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>',
+  left: '<polyline points="15 18 9 12 15 6"/>',
+  right: '<polyline points="9 18 15 12 9 6"/>',
+  plus: '<line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>',
+  users: '<path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
+  edit: '<path d="M11 4H4a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.5 2.5a2.12 2.12 0 0 1 3 3L12 15l-4 1 1-4 9.5-9.5z"/>',
+  trash: '<polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/><path d="M10 11v6"/><path d="M14 11v6"/><path d="M9 6V4a1 1 0 0 1 1-1h4a1 1 0 0 1 1 1v2"/>',
+  chat: '<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>',
+  folder: '<path d="M22 19a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h5l2 3h9a2 2 0 0 1 2 2z"/>',
+  list: '<line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/>',
+  save: '<path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/><polyline points="7 3 7 8 15 8"/>',
+  send: '<line x1="22" y1="2" x2="11" y2="13"/><polygon points="22 2 15 22 11 13 2 9 22 2"/>'
+};
+function ic(n, s){ s = s || 18;
+  return '<svg class="ic" width="' + s + '" height="' + s + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + IC[n] + '</svg>'; }
 function $(id){ return document.getElementById(id); }
 function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
-function toast(m, err){ var t = $('toast'); t.textContent = m; t.className = 'show' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(function(){ t.className = ''; }, err ? 6000 : 2800); }
+function toast(m, err){ var t = $('toast'); t.textContent = m; t.className = 'show' + (err ? ' err' : ''); clearTimeout(t._h); t._h = setTimeout(function(){ t.className = ''; }, err ? 6500 : 2800); }
 function busy(m){ $('busy').classList.toggle('hidden', !m); $('busyMsg').textContent = m || ''; }
 function run(fn){
   var args = Array.prototype.slice.call(arguments, 1);
@@ -99,270 +289,351 @@ function call(msg, fn){
 }
 function copyText(t){
   function fb(){ var a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select();
-    try { document.execCommand('copy'); toast('Disalin ✓'); } catch(e){ toast('Tak dapat salin — sila salin manual', true); } a.remove(); }
-  if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('Disalin ✓'); }, fb); else fb();
+    try { document.execCommand('copy'); toast('Disalin'); } catch(e){ toast('Tidak dapat menyalin. Sila salin secara manual.', true); } a.remove(); }
+  if (navigator.clipboard) navigator.clipboard.writeText(t).then(function(){ toast('Disalin'); }, fb); else fb();
 }
+document.addEventListener('click', function(e){
+  var b = e.target.closest ? e.target.closest('[data-copy]') : null;
+  if (b) { e.preventDefault(); copyText(b.getAttribute('data-copy')); }
+});
 function linkBox(url, label){
   if (!url) return '';
-  return '<div class="linkbox"><a href="' + esc(url) + '">' + esc(label || url) + '</a>' +
-    '<button class="sec" onclick="copyText(\'' + esc(url) + '\')">Salin</button></div>';
+  return '<div class="lb"><a href="' + esc(url) + '">' + esc(label || url) + '</a>' +
+    '<button class="icon-btn" data-copy="' + esc(url) + '" aria-label="Salin pautan" title="Salin pautan">' + ic('copy', 16) + '</button></div>';
 }
-function tag(st){
-  var m = { DIHANTAR: 't-ok', GAGAL: 't-bad', PROSES: 't-warn', DUPLIKAT: 't-mute' };
-  return '<span class="tag ' + (m[st] || 't-mute') + '">' + esc(st) + '</span>';
+var STL = { DIHANTAR: ['ok', 'Dihantar'], GAGAL: ['bad', 'Gagal'], PROSES: ['warn', 'Dalam proses'], DUPLIKAT: ['', 'Berulang'] };
+function tag(st){ var m = STL[st] || ['', st]; return '<span class="stat-pill ' + m[0] + '">' + esc(m[1]) + '</span>'; }
+function mk(n, done, isNext){ return '<span class="m ' + (done ? 'done' : isNext ? 'next' : '') + '">' + (done ? ic('check', 14) : n) + '</span>'; }
+function setQuota(q){ $('quota').textContent = q + ' emel boleh dihantar hari ini'; }
+
+/* ---------- gambar utama ---------- */
+function heroArt(){
+  var n = 17, cell = 7.4, seed = 11, q = '';
+  function rnd(){ seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (var i = 0; i < n; i++) for (var j = 0; j < n; j++) {
+    var fx = (i < 7 && j < 7) ? [i, j] : (i >= n - 7 && j < 7) ? [i - (n - 7), j] : (i < 7 && j >= n - 7) ? [i, j - (n - 7)] : null;
+    var on;
+    if (fx) { var a = fx[0], b = fx[1]; on = (a === 0 || a === 6 || b === 0 || b === 6) || (a >= 2 && a <= 4 && b >= 2 && b <= 4); }
+    else on = rnd() > 0.5;
+    if (on) q += '<rect x="' + (i * cell).toFixed(1) + '" y="' + (j * cell).toFixed(1) + '" width="' + (cell + .2) + '" height="' + (cell + .2) + '"/>';
+  }
+  return '<svg viewBox="0 0 560 420" role="img" aria-label="Sijil dengan meterai emas, kod QR kehadiran dan pemberitahuan sijil dihantar ke emel">' +
+    '<g class="a1"><g class="shadow"><g transform="rotate(-5 230 190)">' +
+      '<rect x="40" y="36" width="380" height="272" rx="6" fill="#FBFCFB"/>' +
+      '<rect x="52" y="48" width="356" height="248" fill="none" stroke="#C79A3B" stroke-width="2"/>' +
+      '<rect x="60" y="56" width="340" height="232" fill="none" stroke="#C79A3B" stroke-width=".8" opacity=".7"/>' +
+      '<text x="230" y="104" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-size="25" font-weight="600" fill="#12262B">Sijil Penghargaan</text>' +
+      '<line x1="196" y1="118" x2="264" y2="118" stroke="#C79A3B" stroke-width="1.5"/>' +
+      '<text x="230" y="144" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="11" fill="#566A6D">Sijil ini mengesahkan bahawa</text>' +
+      '<text x="230" y="186" text-anchor="middle" font-family="Source Serif 4,Georgia,serif" font-size="26" font-weight="600" fill="#A97D24">&lt;&lt;NAMA PENUH&gt;&gt;</text>' +
+      '<rect x="130" y="206" width="200" height="6" rx="3" fill="#D9E2E2"/><rect x="152" y="220" width="156" height="6" rx="3" fill="#D9E2E2"/>' +
+      '<line x1="84" y1="268" x2="164" y2="268" stroke="#12262B" stroke-width=".7"/><line x1="296" y1="268" x2="376" y2="268" stroke="#12262B" stroke-width=".7"/>' +
+      '<path d="M212 276l-8 38 22-9 4 12 8-40z" fill="#A97D24"/><path d="M248 276l8 38-22-9-4 12-8-40z" fill="#A97D24"/>' +
+      '<circle cx="230" cy="262" r="28" fill="#C79A3B"/><circle cx="230" cy="262" r="21" fill="none" stroke="#fff" stroke-width="1.4" opacity=".75"/>' +
+      '<path d="m220 262 7 7 13-14" fill="none" stroke="#fff" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+    '</g></g></g>' +
+    '<g class="a2"><g class="shadow"><g transform="translate(364 120) rotate(6 85 100)">' +
+      '<rect width="176" height="214" rx="14" fill="#fff"/>' +
+      '<g transform="translate(25 24)" fill="#0B3F42">' + q + '</g>' +
+      '<text x="88" y="188" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="12" font-weight="600" fill="#12262B">Imbas untuk kehadiran</text>' +
+      '<text x="88" y="204" text-anchor="middle" font-family="Plus Jakarta Sans,sans-serif" font-size="9.5" fill="#566A6D">Isi borang, sijil terus ke emel</text>' +
+    '</g></g></g>' +
+    '<g class="a3"><g class="shadow"><g transform="translate(262 352)">' +
+      '<rect width="218" height="40" rx="20" fill="#fff"/><circle cx="22" cy="20" r="11" fill="#1E7B4F"/>' +
+      '<path d="m17 20 4 4 7-8" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>' +
+      '<text x="42" y="25" font-family="Plus Jakarta Sans,sans-serif" font-size="12.5" font-weight="600" fill="#12262B">Sijil dihantar ke emel</text>' +
+    '</g></g></g></svg>';
 }
 
-/* ---------- utama ---------- */
+/* ---------- mula ---------- */
 function start(){
   run('apiInit').then(function(d){
     S.me = d.email; S.events = d.events; S.logUrl = d.logUrl; S.folderUrl = d.folderUrl;
     $('who').textContent = d.email; setQuota(d.quota); home();
   }, function(e){
-    $('app').innerHTML = '<div class="card"><h2>Tak dapat dimulakan</h2><p class="bad">' + esc(e.message || e) +
-      '</p><p class="hint">Pastikan anda telah jalankan fungsi <b>setup</b> sekali dalam editor Apps Script dan beri kebenaran.</p></div>';
+    $('head').innerHTML = '';
+    $('app').innerHTML = '<div class="panel"><div class="ph"><h2>Tidak dapat dimulakan</h2></div><div class="pb"><p class="bad">' + esc(e.message || e) +
+      '</p><p class="hint">Jalankan fungsi <b>setup</b> sekali dalam editor Apps Script dan beri kebenaran, kemudian muat semula halaman ini.</p></div></div>';
   });
 }
-function setQuota(q){ $('quota').textContent = '✉️ ' + q + ' emel lagi hari ini'; }
 
+/* ---------- laman utama ---------- */
 function home(){
   S.cur = null;
-  var h = '<div class="row" style="justify-content:space-between"><h2 style="margin:6px 0">Program anda</h2>' +
-    '<button class="big" onclick="newForm()">＋ Program baharu</button></div>';
+  $('head').innerHTML = '<div class="hero"><div><h1>Dari kehadiran terus ke sijil.</h1>' +
+    '<p>Pautan sesi, borang kehadiran berkod QR dan e-sijil yang dihantar ke emel peserta sebaik sahaja mereka mengisi borang. Semuanya dari satu halaman.</p>' +
+    '<button class="btn gold lg" onclick="newForm()">' + ic('plus', 20) + 'Program baharu</button></div>' +
+    '<div class="hero-art">' + heroArt() + '</div></div>';
+  var h = '<div class="sec-h"><h2>Program anda</h2></div>';
   if (!S.events.length) {
-    h += '<div class="card" style="text-align:center;padding:36px 18px"><div style="font-size:42px">📋</div>' +
-      '<h2 style="justify-content:center">Belum ada program</h2><p class="hint">Tekan <b>＋ Program baharu</b> untuk mula. Anda akan dipandu langkah demi langkah.</p></div>';
+    h += '<div class="panel empty"><h3>Belum ada program</h3><p>Cipta program pertama anda. Hub E-Sijil akan memandu anda dari templat sijil sehingga sijil sampai ke emel peserta.</p>' +
+      '<button class="btn" onclick="newForm()">' + ic('plus') + 'Cipta program</button></div>';
+  } else {
+    h += '<div class="panel plist">' + S.events.map(function(e){
+      var done = [true, e.hasTemplate, e.hasMeet, e.hasForm, e.autoOn];
+      return '<button class="prow" onclick="openEv(\'' + esc(e.id) + '\')"><div class="t"><b>' + esc(e.tajuk) + '</b>' +
+        '<div class="d">' + esc(e.tarikh) + ', ' + esc(e.masa) + '</div>' +
+        '<div class="segs" title="' + done.filter(Boolean).length + ' daripada 5 langkah siap">' + done.map(function(x){ return '<i class="' + (x ? 'on' : '') + '"></i>'; }).join('') + '</div></div>' +
+        (e.autoOn ? '<span class="stat-pill ok">Sijil automatik aktif</span>' : '') +
+        '<span class="stat-pill">' + e.sent + ' sijil dihantar</span>' + ic('right', 20) + '</button>';
+    }).join('') + '</div>';
   }
-  S.events.forEach(function(e){
-    var done = [true, e.hasTemplate, e.hasMeet, e.hasForm, e.autoOn];
-    h += '<div class="card ev" onclick="openEv(\'' + e.id + '\')"><div class="t"><b>' + esc(e.tajuk) + '</b>' +
-      '<div class="hint" style="margin:0">' + esc(e.tarikh) + ' · ' + esc(e.masa) + '</div>' +
-      '<div class="steps">' + done.map(function(x){ return '<i class="' + (x ? 'on' : '') + '"></i>'; }).join('') + '</div></div>' +
-      (e.autoOn ? '<span class="tag t-ok">Auto-sijil ON</span>' : '') +
-      '<span class="tag t-mute">' + e.sent + ' sijil</span><span style="font-size:22px;color:#9ca3af">›</span></div>';
-  });
-  h += '<p class="hint" style="text-align:center">Semua fail disimpan dalam <a href="' + esc(S.folderUrl) + '">folder Hub E-Sijil</a> di Google Drive anda · <a href="' + esc(S.logUrl) + '">Log semua sijil</a></p>';
+  h += '<div class="foot"><a href="' + esc(S.folderUrl) + '">' + ic('folder', 16) + 'Folder Hub E-Sijil dalam Drive</a><a href="' + esc(S.logUrl) + '">' + ic('list', 16) + 'Log semua sijil</a></div>';
   $('app').innerHTML = h;
+  window.scrollTo(0, 0);
 }
 
 function newForm(){
-  var opts = '<option value="">— Mula kosong —</option>' + S.events.map(function(e){
-    return '<option value="' + e.id + '">' + esc(e.tajuk) + ' (' + esc(e.tarikh) + ')</option>'; }).join('');
-  $('app').innerHTML =
-    '<button class="ghost" onclick="home()">‹ Kembali</button>' +
-    '<div class="card" style="margin-top:12px"><h2><span class="num">1</span>Maklumat sesi</h2>' +
-    '<p class="hint">Isi asas sahaja. Semua boleh diubah kemudian.</p>' +
-    '<label>Tajuk sesi</label><input id="n_tajuk" placeholder="Cth: Bengkel Pengurusan Stor Bil. 1/2026">' +
-    '<div class="grid"><div><label>Tarikh</label><input id="n_tarikh" type="date"></div>' +
-    '<div><label>Mula</label><input id="n_mula" type="time" value="14:30"></div>' +
-    '<div><label>Tamat</label><input id="n_tamat" type="time" value="17:00"></div>' +
-    '<div><label>Mata CPD (pilihan)</label><input id="n_mata" placeholder="5"></div></div>' +
-    (S.events.length ? '<label>Guna semula templat & tetapan daripada sesi lepas?</label><select id="n_copy">' + opts + '</select>' +
-      '<p class="hint">Disyorkan untuk program berulang — templat sijil disalin, anda cuma kemas kini senarai topik.</p>' : '') +
-    '<div class="row" style="margin-top:14px"><button class="big" onclick="createEv()">Cipta program →</button></div></div>';
+  var opts = '<option value="">Mula dengan kosong</option>' + S.events.map(function(e){
+    return '<option value="' + esc(e.id) + '">' + esc(e.tajuk) + ' (' + esc(e.tarikh) + ')</option>'; }).join('');
+  $('head').innerHTML = '<div class="ehead"><button class="back" onclick="home()">' + ic('left') + 'Semua program</button><h1>Program baharu</h1></div>';
+  $('app').innerHTML = '<div class="panel" style="max-width:720px"><div class="ph"><h2>Maklumat program</h2></div><div class="pb">' +
+    '<p class="lead">Isi maklumat asas sahaja. Semuanya boleh diubah kemudian.</p>' +
+    '<label for="n_tajuk">Tajuk program</label><input id="n_tajuk" placeholder="Cth: Bengkel Pengurusan Stor Bil. 1/2026">' +
+    '<div class="grid"><div><label for="n_tarikh">Tarikh</label><input id="n_tarikh" type="date"></div>' +
+    '<div><label for="n_mula">Mula</label><input id="n_mula" type="time" value="14:30"></div>' +
+    '<div><label for="n_tamat">Tamat</label><input id="n_tamat" type="time" value="17:00"></div>' +
+    '<div><label for="n_mata">Mata CPD (jika ada)</label><input id="n_mata" placeholder="Cth: 5"></div></div>' +
+    (S.events.length ? '<label for="n_copy">Guna semula templat dan tetapan daripada program lepas</label><select id="n_copy">' + opts + '</select>' +
+      '<p class="hint">Sesuai untuk program berulang: templat sijil disalin dan anda hanya kemas kini senarai topik.</p>' : '') +
+    '<div class="row"><button class="btn lg" onclick="createEv()">Cipta program' + ic('right', 18) + '</button></div></div></div>';
   $('n_tarikh').value = new Date(Date.now() + 8 * 3600e3).toISOString().slice(0, 10);
   $('n_tajuk').focus();
+  window.scrollTo(0, 0);
 }
 
 function createEv(){
   var d = { tajuk: $('n_tajuk').value, tarikh: $('n_tarikh').value, mula: $('n_mula').value, tamat: $('n_tamat').value,
             mata: $('n_mata').value, copyFrom: $('n_copy') ? $('n_copy').value : '' };
-  if (!d.tajuk.trim()) return toast('Isi tajuk sesi dahulu', true);
-  call('Mencipta sesi & folder…', 'apiCreateEvent', d).then(function(x){
-    S.events.unshift({ id: x.ev.id }); show(x); toast('Sesi dicipta ✓');
+  if (!d.tajuk.trim()) return toast('Isi tajuk program dahulu', true);
+  call('Mencipta program dan folder…', 'apiCreateEvent', d).then(function(x){
+    S.events.unshift({ id: x.ev.id }); show(x); toast('Program dicipta');
   });
 }
 
 function openEv(id){ call('Membuka…', 'apiGetEvent', id).then(show); }
 function refresh(){ return call('Mengemas kini…', 'apiGetEvent', S.cur).then(show); }
 function back(){ run('apiInit').then(function(d){ S.events = d.events; setQuota(d.quota); home(); }); }
+function go(n){ var el = n === 1 ? $('p1') : $('p' + n); if (el) el.scrollIntoView({ behavior: 'smooth', block: 'start' }); }
 
-/* ---------- paparan sesi ---------- */
+/* ---------- halaman program ---------- */
+function tagGuide(d){
+  var chip = function(t, cls){ var raw = '<<' + t + '>>';
+    return '<button type="button" class="tc ' + (cls || '') + '" data-copy="' + esc(raw) + '" title="Klik untuk salin">' + esc(raw) + ic('copy', 12) + '</button>'; };
+  var rows = '<div class="tg-r"><dt>Nama peserta</dt><dd>' + chip('NAMA PENUH', 'req') + '<small>wajib</small></dd></div>' +
+    '<div class="tg-r"><dt>Maklumat program</dt><dd>' + ['TAJUK', 'TARIKH', 'MASA', 'MATA', 'NO SIJIL'].map(function(t){ return chip(t); }).join('') + '</dd></div>';
+  if (d.extras.length) rows += '<div class="tg-r"><dt>Daripada borang</dt><dd>' + d.extras.map(function(x){ return chip(String(x).toUpperCase()); }).join('') + '</dd></div>';
+  return '<div class="tg"><div class="tg-h">Taip tag ini di tempat data hendak diisi dalam templat. Klik sesuatu tag untuk menyalinnya.</div>' + rows + '</div>';
+}
+
+function tplPick(){
+  return '<div class="two">' +
+    '<div class="opt"><h3>Tampal pautan Google Slides</h3><div class="row"><input id="tpl_url" aria-label="Pautan Google Slides" placeholder="https://docs.google.com/presentation/d/…" style="flex:1;min-width:180px"><button class="btn" onclick="tplUrl()">Guna</button></div></div>' +
+    '<div class="opt"><h3>Muat naik fail</h3><div class="row"><input id="tpl_file" aria-label="Fail templat" type="file" accept=".pptx,.ppt,.png,.jpg,.jpeg" style="flex:1;min-width:180px"><button class="btn" onclick="tplUpload()">' + ic('upload', 16) + 'Muat naik</button></div>' +
+    '<p class="hint" style="margin-top:8px">.pptx, .png atau .jpg. Dari Canva: Kongsi, Muat turun, pilih PPTX atau PNG.</p></div></div>' +
+    '<div class="finder"><span class="t">Cari templat percuma</span>' +
+    '<a class="btn sec sm" href="https://www.canva.com/certificates/templates/">Canva<span class="rec">Disyorkan</span>' + ic('ext', 14) + '</a>' +
+    '<a class="btn sec sm" href="https://www.slideegg.com/free-certificate-template">SlideEgg' + ic('ext', 14) + '</a>' +
+    '<a class="btn sec sm" href="https://www.presentationgo.com/presentation/abstract-canvas-certificate-template/">PresentationGO' + ic('ext', 14) + '</a></div>';
+}
+function meetPick(){
+  return '<div class="row" style="margin-top:0"><button class="btn" onclick="mkMeet()">' + ic('video', 16) + 'Jana Google Meet</button><span class="hint" style="margin:0">atau</span>' +
+    '<input id="meet_url" aria-label="Pautan sesi" placeholder="Tampal pautan Meet (akaun MOH), Teams atau Webex" style="flex:1;min-width:200px"><button class="btn sec" onclick="setMeet()">Simpan</button></div>';
+}
+function hebahan(d){
+  var ev = d.ev, t = '*' + ev.tajuk + '*\n' + d.view.tarikh + '\n' + d.view.masa + '\n';
+  if (ev.meetUrl) t += '\nSertai sesi:\n' + ev.meetUrl + '\n';
+  if (ev.formId) t += '\nBorang kehadiran (isi untuk menerima e-sijil):\n' + (ev.formShortUrl || ev.formUrl) + '\n';
+  if (ev.mata) t += '\n' + ev.mata + ' mata CPD\n';
+  return t;
+}
+function setBlock(label, icon, inner, open){
+  return '<details class="set"' + (open ? ' open' : '') + '><summary>' + ic(icon, 17) + label + '<span class="chev">' + ic('right', 16) + '</span></summary><div class="in">' + inner + '</div></details>';
+}
+
 function show(d){
   S.d = d; S.cur = d.ev.id; setQuota(d.quota);
   var ev = d.ev, L = d.links;
   var s2 = !!ev.templateId, s3 = !!ev.meetUrl, s4 = !!ev.formId, s5 = d.autoActive;
+  var st = [true, s2, s3, s4, s5], doneN = st.filter(Boolean).length;
   var next = !s2 ? 2 : !s3 ? 3 : !s4 ? 4 : !s5 ? 5 : 0;
-  var h = '<div class="row" style="justify-content:space-between"><button class="ghost" onclick="back()">‹ Semua sesi</button>' +
-    '<button class="ghost" onclick="refresh()">↻ Muat semula</button></div>';
+  var names = { 2: 'Templat sijil', 3: 'Pautan sesi', 4: 'Kehadiran', 5: 'Sijil automatik' };
 
-  h += '<div class="card"><h2 style="font-size:20px">' + esc(ev.tajuk) + '</h2>' +
-    '<div class="hint" style="margin:0">📅 ' + esc(d.view.tarikh) + ' · ⏰ ' + esc(d.view.masa) + (ev.mata ? ' · ⭐ ' + esc(ev.mata) + ' mata CPD' : '') + '</div>' +
-    (next ? '<div class="notice" style="margin-top:10px">👉 Seterusnya: <b>Langkah ' + next + '</b></div>'
-          : '<div class="notice good" style="margin-top:10px">✅ Semua sedia. Kongsi pautan pada hari sesi — sijil akan dihantar sendiri.</div>') +
-    '<details style="margin-top:8px"><summary>✏️ Ubah maklumat sesi</summary>' +
-    '<div class="grid"><div><label>Tajuk</label><input id="e_tajuk" value="' + esc(ev.tajuk) + '"></div>' +
-    '<div><label>Tarikh</label><input id="e_tarikh" type="date" value="' + esc(ev.tarikh) + '"></div>' +
-    '<div><label>Mula</label><input id="e_mula" type="time" value="' + esc(ev.mula) + '"></div>' +
-    '<div><label>Tamat</label><input id="e_tamat" type="time" value="' + esc(ev.tamat) + '"></div></div>' +
-    '<div class="row"><button onclick="saveSet(\'sesi\')">Simpan</button>' +
-    '<a class="btn sec" href="' + esc(L.folder) + '">📁 Folder Drive</a>' +
-    '<button class="danger" onclick="removeEv()">Buang daripada senarai</button></div></details></div>';
+  $('head').innerHTML = '<div class="ehead"><button class="back" onclick="back()">' + ic('left') + 'Semua program</button>' +
+    '<h1>' + esc(ev.tajuk) + '</h1>' +
+    '<div class="meta"><span>' + ic('calendar', 16) + esc(d.view.tarikh) + '</span><span>' + ic('clock', 16) + esc(d.view.masa) + '</span>' +
+    (ev.mata ? '<span>' + ic('award', 16) + esc(ev.mata) + ' mata CPD</span>' : '') + '</div>' +
+    '<div class="prog"><div class="tr"><i style="width:' + (doneN / 5 * 100) + '%"></i></div><div class="pt"><span>' + doneN + ' daripada 5 langkah siap</span>' +
+    (next ? '<button class="lnk" onclick="go(' + next + ')">Seterusnya: ' + names[next] + '</button>' : '<span>Semua sedia. Kongsi pautan pada hari program.</span>') + '</div></div></div>';
+
+  var steps = [[1, 'Program'], [2, 'Templat sijil'], [3, 'Pautan sesi'], [4, 'Kehadiran'], [5, 'Sijil automatik']];
+  var rail = '<nav class="rail" aria-label="Langkah">' + steps.map(function(s, i){
+    return '<button class="ri" onclick="go(' + s[0] + ')">' + mk(s[0], st[i], next === s[0]) + '<span>' + s[1] + '</span></button>'; }).join('') +
+    '<button class="ri" onclick="go(6)"><span class="m plain">' + ic('users', 16) + '</span><span>Peserta</span></button></nav>';
+
+  var h = '';
+
+  /* 1. program */
+  h += '<section class="panel" id="p1"><div class="ph">' + mk(1, true) + '<h2>Maklumat program</h2>' +
+    '<a class="btn sec sm" href="' + esc(L.folder) + '">' + ic('folder', 15) + 'Folder Drive</a></div><div class="pb">' +
+    '<p class="lead" style="margin:0">Program dicipta dan folder khas disediakan dalam Google Drive anda. Tajuk, tarikh dan masa digunakan pada sijil, pautan dan hebahan.</p>' +
+    setBlock('Ubah maklumat program', 'edit',
+      '<div class="grid"><div class="full"><label for="e_tajuk">Tajuk</label><input id="e_tajuk" value="' + esc(ev.tajuk) + '"></div>' +
+      '<div><label for="e_tarikh">Tarikh</label><input id="e_tarikh" type="date" value="' + esc(ev.tarikh) + '"></div>' +
+      '<div><label for="e_mula">Mula</label><input id="e_mula" type="time" value="' + esc(ev.mula) + '"></div>' +
+      '<div><label for="e_tamat">Tamat</label><input id="e_tamat" type="time" value="' + esc(ev.tamat) + '"></div></div>' +
+      '<div class="row"><button class="btn" onclick="saveSet(\'sesi\')">' + ic('save', 16) + 'Simpan</button>' +
+      '<button class="btn danger" onclick="removeEv()">' + ic('trash', 16) + 'Buang daripada senarai</button></div>') +
+    '</div></section>';
 
   /* 2. templat */
-  h += '<div class="card ' + (s2 ? 'done' : '') + '"><h2><span class="num">' + (s2 ? '✓' : '2') + '</span>Templat sijil</h2>' +
-    '<p class="hint">Tulis <b>&lt;&lt;NAMA PENUH&gt;&gt;</b> di tempat nama dalam templat. Tag lain yang boleh guna: &lt;&lt;TARIKH&gt;&gt;, &lt;&lt;TAJUK&gt;&gt;, &lt;&lt;MATA&gt;&gt;, &lt;&lt;NO SIJIL&gt;&gt;' +
-    (d.extras.length ? ', ' + d.extras.map(function(x){ return '&lt;&lt;' + esc(x.toUpperCase()) + '&gt;&gt;'; }).join(', ') : '') + '.</p>';
+  h += '<section class="panel" id="p2"><div class="ph">' + mk(2, s2, next === 2) + '<h2>Templat sijil</h2>' +
+    '<span class="stat-pill ' + (s2 ? 'ok' : '') + '">' + (s2 ? 'Sedia' : 'Belum ditetapkan') + '</span></div><div class="pb">';
   if (s2) {
-    h += linkBox(L.template, '✏️ Buka & edit templat (Google Slides)') +
-      '<div class="row"><input id="pv_nama" placeholder="Nama contoh untuk pratonton" style="flex:1;min-width:180px">' +
-      '<button onclick="preview(false)">👁 Pratonton PDF</button><button class="sec" onclick="preview(true)">Hantar contoh ke emel saya</button></div>' +
-      '<div id="pv_out"></div><details><summary>Tukar templat</summary>' + tplPick() + '</details>';
+    h += linkBox(L.template, 'Buka dan edit templat dalam Google Slides') +
+      '<div class="row"><input id="pv_nama" aria-label="Nama contoh" placeholder="Nama contoh untuk pratonton" style="flex:1;min-width:180px">' +
+      '<button class="btn" onclick="preview(false)">' + ic('eye', 16) + 'Pratonton PDF</button>' +
+      '<button class="btn sec" onclick="preview(true)">' + ic('send', 16) + 'Hantar contoh ke emel saya</button></div>' +
+      '<div id="pv_out"></div>' +
+      '<details class="plain"><summary>Tukar templat</summary><div style="margin-top:12px">' + tplPick() + '</div></details>';
   } else {
-    h += tplPick();
+    h += '<p class="lead">Pilih reka bentuk sijil anda. Boleh daripada Google Slides, PowerPoint atau Canva.</p>' + tplPick();
   }
-  h += '<details ' + (s2 ? '' : 'open') + ' style="margin-top:8px"><summary>⚙️ Tetapan sijil</summary>' +
-    '<div class="grid"><div><label>Mata CPD (untuk tag &lt;&lt;MATA&gt;&gt;)</label><input id="e_mata" value="' + esc(ev.mata) + '" placeholder="5"></div>' +
-    '<div><label>Awalan no. sijil</label><input id="e_prefix" value="' + esc(ev.prefixSijil) + '" placeholder="Cth: PROG/1/2026/"></div></div>' +
-    '<label><input type="checkbox" id="e_upper" style="width:auto" ' + (ev.uppercase ? 'checked' : '') + '> Nama pada sijil dalam HURUF BESAR</label>' +
-    '<div class="row"><button onclick="saveSet(\'sijil\')">Simpan tetapan sijil</button></div></details></div>';
+  h += tagGuide(d);
+  h += setBlock('Tetapan sijil', 'sliders',
+    '<div class="grid"><div><label for="e_mata">Mata CPD (tag &lt;&lt;MATA&gt;&gt;)</label><input id="e_mata" value="' + esc(ev.mata) + '" placeholder="Cth: 5"></div>' +
+    '<div><label for="e_prefix">Awalan no. sijil</label><input id="e_prefix" value="' + esc(ev.prefixSijil) + '" placeholder="Cth: PROG/1/2026/"></div></div>' +
+    '<label class="cb"><input type="checkbox" id="e_upper" ' + (ev.uppercase ? 'checked' : '') + '> Cetak nama peserta dalam huruf besar</label>' +
+    '<div class="row"><button class="btn" onclick="saveSet(\'sijil\')">' + ic('save', 16) + 'Simpan tetapan sijil</button></div>', !s2);
+  h += '</div></section>';
 
-  /* 3. meet */
-  h += '<div class="card ' + (s3 ? 'done' : '') + '"><h2><span class="num">' + (s3 ? '✓' : '3') + '</span>Pautan sesi dalam talian</h2>';
+  /* 3. pautan sesi + hebahan */
+  h += '<section class="panel" id="p3"><div class="ph">' + mk(3, s3, next === 3) + '<h2>Pautan sesi</h2>' +
+    '<span class="stat-pill ' + (s3 ? 'ok' : '') + '">' + (s3 ? 'Ada pautan' : 'Belum ada') + '</span></div><div class="pb">';
   if (s3) {
-    h += linkBox(ev.meetUrl, '🎥 ' + ev.meetUrl) +
-      (ev.calendarEventId ? '<p class="hint">Dimasukkan ke Google Calendar anda juga.</p>' : '') +
-      '<details><summary>Tukar pautan</summary>' + meetPick() + '</details>';
+    h += linkBox(ev.meetUrl) + (ev.calendarEventId ? '<p class="hint">Turut dimasukkan ke Google Calendar anda.</p>' : '') +
+      '<details class="plain"><summary>Tukar pautan</summary><div style="margin-top:12px">' + meetPick() + '</div></details>';
   } else {
-    h += '<p class="hint">Satu klik untuk jana Google Meet, atau tampal pautan Teams / Webex / Zoom sedia ada.</p>' + meetPick();
+    h += '<p class="lead">Jana Google Meet dengan satu klik, atau tampal pautan sedia ada. Untuk sesi lebih sejam, cipta Meet dalam akaun MOH kemudian tampal di sini.</p>' + meetPick();
   }
-  h += '<p class="hint">💡 Sesi panjang: cipta Meet dalam akaun MOH (tiada had 60 minit), kemudian tampal pautannya di sini.</p></div>';
+  if (s3 || s4) {
+    h += '<div class="inset"><h3>' + ic('chat', 17) + 'Teks hebahan WhatsApp</h3>' +
+      '<textarea id="heb" aria-label="Teks hebahan">' + esc(hebahan(d)) + '</textarea>' +
+      '<div class="row" style="margin-top:10px"><button class="btn" onclick="copyText($(\'heb\').value)">' + ic('copy', 16) + 'Salin teks</button>' +
+      (s4 ? '' : '<span class="hint" style="margin:0">Pautan borang kehadiran akan ditambah selepas langkah 4.</span>') + '</div></div>';
+  }
+  h += '</div></section>';
 
-  /* 4. borang & QR */
-  h += '<div class="card ' + (s4 ? 'done' : '') + '"><h2><span class="num">' + (s4 ? '✓' : '4') + '</span>Borang kehadiran & kod QR</h2>';
+  /* 4. kehadiran */
+  h += '<section class="panel" id="p4"><div class="ph">' + mk(4, s4, next === 4) + '<h2>Borang kehadiran dan kod QR</h2>';
+  if (s4) h += '<span class="stat-pill ' + (d.accepting ? 'ok' : 'bad') + '">' + (d.accepting ? 'Dibuka' : 'Ditutup') + '</span>';
+  h += '</div><div class="pb">';
   if (s4) {
     var open = d.accepting;
-    h += linkBox(ev.formShortUrl || ev.formUrl, '📝 ' + (ev.formShortUrl || ev.formUrl)) +
+    h += '<div class="split"><div>' + linkBox(ev.formShortUrl || ev.formUrl) +
       '<div class="row">' +
-      '<span class="tag ' + (open ? 't-ok' : 't-bad') + '">' + (open ? 'Borang DIBUKA' : 'Borang DITUTUP') + '</span>' +
-      '<button class="sec" onclick="setOpen(' + (!open) + ')">' + (open ? 'Tutup borang' : 'Buka borang') + '</button>' +
-      '<a class="btn sec" href="' + esc(ev.formEditUrl) + '">Edit soalan</a>' +
-      '<a class="btn sec" href="' + esc(L.responses) + '">Lihat respons (' + d.responses + ')</a></div>' +
-      (d.published === false ? '<div class="notice">Borang belum diterbitkan. Buka "Edit soalan" dan tekan <b>Publish</b>.</div>' : '') +
-      '<div class="qr" id="qrbox"></div>' +
-      '<div class="row"><button onclick="saveQr()">💾 Simpan QR ke Drive</button><a class="btn sec" id="qrdl" download="QR Kehadiran.png">⬇ Muat turun QR</a></div>' +
-      '<p class="hint">Tunjuk QR pada slaid terakhir sesi, atau tampal dalam kumpulan WhatsApp.</p>';
+      '<button class="btn sec" onclick="setOpen(' + (!open) + ')">' + (open ? 'Tutup borang' : 'Buka borang') + '</button>' +
+      '<a class="btn sec" href="' + esc(ev.formEditUrl) + '">' + ic('edit', 16) + 'Edit soalan</a>' +
+      '<a class="btn sec" href="' + esc(L.responses) + '">' + ic('ext', 16) + 'Respons (' + d.responses + ')</a></div>' +
+      (d.published === false ? '<div class="note">Borang belum diterbitkan. Buka "Edit soalan" dan tekan Publish.</div>' : '') +
+      '<div class="row"><button class="btn" onclick="saveQr()">' + ic('save', 16) + 'Simpan QR ke Drive</button>' +
+      '<a class="btn sec" id="qrdl" download="QR Kehadiran.png">' + ic('download', 16) + 'Muat turun QR</a></div>' +
+      '<p class="hint">Paparkan QR pada slaid terakhir atau kongsi dalam kumpulan WhatsApp.</p></div>' +
+      '<div class="qr" id="qrbox"></div></div>';
   } else {
-    h += '<p class="hint">Borang akan bertanya: <b>Nama Penuh</b>, <b>Emel</b>' + (d.extras.length ? ', ' + d.extras.map(esc).join(', ') : '') +
-      '. Tambah atau buang medan di <i>Tetapan borang</i> di bawah sebelum mencipta.</p><button class="big" onclick="mkForm()">📝 Cipta borang + QR</button>';
+    h += '<p class="lead">Borang akan bertanya <b>Nama Penuh</b> dan <b>Emel</b>' + (d.extras.length ? ', serta ' + d.extras.map(esc).join(' dan ') : '') +
+      '. Ubah soalan tambahan di bawah sebelum mencipta.</p><button class="btn lg" onclick="mkForm()">Cipta borang dan QR</button>';
   }
-  h += '<details ' + (s4 ? '' : 'open') + ' style="margin-top:8px"><summary>⚙️ Tetapan borang</summary>' +
-    '<label>Soalan tambahan (satu baris satu soalan, tambah * jika wajib)</label>' +
+  h += setBlock('Tetapan borang', 'sliders',
+    '<label for="e_medan">Soalan tambahan (satu baris satu soalan, tambah * jika wajib)</label>' +
     '<textarea id="e_medan" ' + (s4 ? 'disabled' : '') + '>' + esc(ev.medanTambahan) + '</textarea>' +
-    (s4 ? '<p class="hint">Borang sudah dicipta. Ubah soalan melalui "Edit soalan". Tajuk soalan = nama tag, contoh soalan "Jawatan / Gred" → &lt;&lt;JAWATAN / GRED&gt;&gt;.</p>'
-        : '<p class="hint">Soalan <b>Nama Penuh</b> dan <b>Emel</b> sentiasa ada. Tajuk soalan = nama tag dalam templat.</p><div class="row"><button onclick="saveSet(\'borang\')">Simpan tetapan borang</button></div>') +
-    '</details></div>';
+    (s4 ? '<p class="hint">Borang sudah dicipta. Ubah soalan melalui "Edit soalan". Tajuk soalan menjadi nama tag, contohnya "Jawatan / Gred" menjadi &lt;&lt;JAWATAN / GRED&gt;&gt;.</p>'
+        : '<p class="hint">Soalan Nama Penuh dan Emel sentiasa ada. Tajuk soalan menjadi nama tag dalam templat.</p><div class="row"><button class="btn" onclick="saveSet(\'borang\')">' + ic('save', 16) + 'Simpan tetapan borang</button></div>'), !s4);
+  h += '</div></section>';
 
-  /* 5. auto */
-  h += '<div class="card ' + (s5 ? 'done' : '') + '"><h2><span class="num">' + (s5 ? '✓' : '5') + '</span>Sijil automatik</h2>' +
-    '<p class="hint">Bila ON: setiap kali peserta hantar borang, sijil PDF dijana dan diemel kepadanya dalam masa ~1 minit.</p>' +
-    '<div class="switch"><span class="dot ' + (s5 ? 'on' : '') + '"></span><div style="flex:1"><b>' + (s5 ? 'ON — sedang berjalan' : 'OFF') + '</b>' +
-    '<div class="hint" style="margin:0">' + (s5 ? 'Matikan selepas sesi tamat dan semua sijil dihantar.' : (s2 && s4 ? 'Sedia untuk dihidupkan.' : 'Siapkan langkah 2 dan 4 dahulu.')) + '</div></div>' +
-    '<button class="big ' + (s5 ? 'danger' : '') + '" onclick="setAuto(' + (!s5) + ')" ' + (!s5 && !(s2 && s4) ? 'disabled' : '') + '>' + (s5 ? 'Matikan' : 'Hidupkan') + '</button></div>' +
-    '<details style="margin-top:8px"><summary>⚙️ Tetapan emel sijil</summary>' +
-    '<label>Nama pengirim emel</label><input id="e_pengirim" value="' + esc(ev.namaPengirim) + '" placeholder="Cth: Urusetia Bengkel Pengurusan Stor">' +
-    '<label>Subjek emel</label><input id="e_subjek" value="' + esc(ev.subjekEmel) + '">' +
-    '<label>Isi emel (tag {{NAMA PENUH}}, {{TAJUK}}, {{TARIKH}}, {{NO SIJIL}} boleh digunakan)</label><textarea id="e_badan" style="min-height:170px">' + esc(ev.badanEmel) + '</textarea>' +
-    '<div class="row"><button onclick="saveSet(\'emel\')">Simpan tetapan emel</button></div></details></div>';
-
-  /* hebahan */
-  if (s3 || s4) {
-    h += '<div class="card"><h2>📣 Teks hebahan WhatsApp</h2><textarea id="heb" style="min-height:150px">' + esc(hebahan(d)) + '</textarea>' +
-      '<div class="row"><button onclick="copyText($(\'heb\').value)">Salin teks</button></div></div>';
-  }
+  /* 5. automatik */
+  var ready = s2 && s4;
+  h += '<section class="panel" id="p5"><div class="ph">' + mk(5, s5, next === 5) + '<h2>Sijil automatik</h2>' +
+    '<span class="stat-pill ' + (s5 ? 'ok' : '') + '">' + (s5 ? 'Aktif' : 'Tidak aktif') + '</span></div><div class="pb">' +
+    '<p class="lead">Apabila aktif, setiap peserta yang menghantar borang akan menerima sijil PDF di emel dalam masa kira-kira seminit.</p>' +
+    '<div class="sw ' + (s5 ? 'on' : '') + '"><span class="dot"></span><div class="tx"><b>' + (s5 ? 'Sedang berjalan' : 'Belum dihidupkan') + '</b><span>' +
+    (s5 ? 'Matikan selepas program tamat dan semua sijil dihantar.' : (ready ? 'Sedia untuk dihidupkan.' : 'Siapkan langkah 2 dan 4 dahulu.')) + '</span></div>' +
+    '<button class="btn ' + (s5 ? 'danger' : 'lg') + '" onclick="setAuto(' + (!s5) + ')" ' + (!s5 && !ready ? 'disabled' : '') + '>' + (s5 ? 'Matikan' : 'Hidupkan') + '</button></div>' +
+    setBlock('Tetapan emel sijil', 'sliders',
+      '<label for="e_pengirim">Nama pengirim emel</label><input id="e_pengirim" value="' + esc(ev.namaPengirim) + '" placeholder="Cth: Urusetia Bengkel Pengurusan Stor">' +
+      '<label for="e_subjek">Subjek emel</label><input id="e_subjek" value="' + esc(ev.subjekEmel) + '">' +
+      '<label for="e_badan">Isi emel</label><textarea id="e_badan" style="min-height:170px">' + esc(ev.badanEmel) + '</textarea>' +
+      '<p class="hint">Tag yang boleh digunakan: {{NAMA PENUH}}, {{TAJUK}}, {{TARIKH}}, {{NO SIJIL}}.</p>' +
+      '<div class="row"><button class="btn" onclick="saveSet(\'emel\')">' + ic('save', 16) + 'Simpan tetapan emel</button></div>') +
+    '</div></section>';
 
   /* peserta */
   var c = d.counts;
-  h += '<div class="card"><h2>👥 Peserta & sijil</h2>' +
-    '<div class="stats"><div class="stat"><b>' + d.responses + '</b>Isi borang</div><div class="stat"><b class="ok">' + c.DIHANTAR + '</b>Sijil dihantar</div>' +
-    '<div class="stat"><b class="bad">' + c.GAGAL + '</b>Gagal</div><div class="stat"><b>' + (c.DUPLIKAT || 0) + '</b>Isi berulang</div></div>' +
-    (s4 && s2 ? '<div class="row"><button class="sec" onclick="pending()">🔁 Hantar yang belum dapat / gagal</button></div>' : '') +
-    '<details><summary>Hantar sijil secara manual (peserta terlepas borang)</summary><div class="grid">' +
-    '<div><label>Nama penuh</label><input id="m_nama"></div><div><label>Emel</label><input id="m_emel" type="email"></div></div>' +
-    '<div class="row"><button onclick="manual()">Hantar sijil</button></div></details>';
+  h += '<section class="panel" id="p6"><div class="ph"><span class="m plain">' + ic('users', 18) + '</span><h2>Peserta dan sijil</h2></div><div class="pb">' +
+    '<div class="stats"><div><b>' + d.responses + '</b><span>Mengisi borang</span></div><div><b class="okc">' + c.DIHANTAR + '</b><span>Sijil dihantar</span></div>' +
+    '<div><b' + (c.GAGAL ? ' class="bad"' : '') + '>' + c.GAGAL + '</b><span>Gagal</span></div><div><b>' + (c.DUPLIKAT || 0) + '</b><span>Isian berulang</span></div></div>' +
+    (s4 && s2 ? '<div class="row"><button class="btn sec" onclick="pending()">' + ic('refresh', 16) + 'Hantar kepada yang belum dapat atau gagal</button></div>' : '') +
+    '<details class="plain"><summary>Hantar sijil secara manual (peserta terlepas borang)</summary><div class="grid" style="margin-top:4px">' +
+    '<div><label for="m_nama">Nama penuh</label><input id="m_nama"></div><div><label for="m_emel">Emel</label><input id="m_emel" type="email"></div></div>' +
+    '<div class="row" style="margin-top:12px"><button class="btn" onclick="manual()">' + ic('send', 16) + 'Hantar sijil</button></div></details>';
   if (d.logs.length) {
-    h += '<div style="overflow-x:auto"><table><tr><th>Masa</th><th>Nama</th><th>Emel</th><th>No.</th><th>Status</th></tr>' +
+    h += '<div class="tbl"><table><tr><th>Masa</th><th>Nama</th><th>Emel</th><th>No. sijil</th><th>Status</th></tr>' +
       d.logs.map(function(l){
         return '<tr><td>' + esc(String(l.masa).slice(5, 16)) + '</td><td>' + esc(l.nama) + '</td><td>' + esc(l.emel) + '</td><td>' +
           (l.pdfUrl ? '<a href="' + esc(l.pdfUrl) + '">' + esc(l.noSijil) + '</a>' : esc(l.noSijil)) + '</td><td>' + tag(l.status) +
-          (l.catatan ? '<div class="hint" style="margin:2px 0 0">' + esc(l.catatan) + '</div>' : '') + '</td></tr>';
+          (l.catatan ? '<div class="hint" style="margin:3px 0 0">' + esc(l.catatan) + '</div>' : '') + '</td></tr>';
       }).join('') + '</table></div>';
   } else {
-    h += '<p class="hint">Belum ada peserta.</p>';
+    h += '<p class="hint">Belum ada peserta. Senarai akan muncul di sini apabila peserta mula mengisi borang.</p>';
   }
-  h += '</div>';
+  h += '</div></section>';
 
-  $('app').innerHTML = h;
+  $('app').innerHTML = '<div class="layout">' + rail + '<div class="panels">' + h + '</div></div>';
   if (s4) drawQr(ev.formShortUrl || ev.formUrl, ev.tajuk);
   window.scrollTo(0, 0);
 }
 
-function tplPick(){
-  return '<label>Pilihan A — Tampal pautan Google Slides</label>' +
-    '<div class="row"><input id="tpl_url" placeholder="https://docs.google.com/presentation/d/…" style="flex:1;min-width:200px"><button onclick="tplUrl()">Guna</button></div>' +
-    '<label>Pilihan B — Muat naik PowerPoint (.pptx) atau gambar Canva (.png / .jpg)</label>' +
-    '<div class="row"><input id="tpl_file" type="file" accept=".pptx,.ppt,.png,.jpg,.jpeg" style="flex:1;min-width:200px"><button onclick="tplUpload()">Muat naik</button></div>' +
-    '<p class="hint">Dari Canva: <b>Kongsi → Muat turun → PPTX</b> (teks boleh diedit) atau <b>PNG</b> tanpa nama (kotak nama ditambah automatik).</p>' +
-    '<details><summary>🎨 Cari templat sijil percuma</summary><ul class="hint" style="padding-left:18px;margin:6px 0">' +
-    '<li><a href="https://www.canva.com/certificates/templates/">Canva: templat sijil</a> · <a href="https://www.canva.com/certificates/templates/course/">kategori kursus</a> (akaun Canva percuma untuk edit &amp; muat turun; sesetengah templat bertanda Pro)</li>' +
-    '<li><a href="https://www.presentationgo.com/presentation/abstract-canvas-certificate-template/">PresentationGO</a> (tanpa daftar, buka terus dalam Google Slides; perlu beri kredit)</li>' +
-    '<li><a href="https://www.slideegg.com/free-certificate-template">SlideEgg</a> (PowerPoint / Google Slides / Canva, dakwa tanpa akaun)</li>' +
-    '<li><a href="https://slidemodel.com/free-powerpoint-templates/free-certificate-template-for-powerpoint">SlideModel</a> (PowerPoint &amp; Google Slides)</li>' +
-    '<li><a href="https://certifier.io/blog/17-free-google-slides-certificate-templates-ready-to-download">Certifier: 17 templat Google Slides</a></li></ul>' +
-    '<p class="hint">Selepas buka dalam Google Slides: <b>Fail → Persediaan halaman → Tersuai</b> (29.7 × 21 cm) untuk saiz A4 landskap. Tulis &lt;&lt;NAMA PENUH&gt;&gt; di tempat nama.</p></details>';
-}
-function meetPick(){
-  return '<div class="row"><button onclick="mkMeet()">🎥 Jana Google Meet</button><span class="hint" style="margin:0">atau</span>' +
-    '<input id="meet_url" placeholder="Tampal pautan Meet akaun MOH / Teams / Webex" style="flex:1;min-width:200px"><button class="sec" onclick="setMeet()">Simpan</button></div>';
-}
-function hebahan(d){
-  var ev = d.ev, t = '*' + ev.tajuk + '*\n📅 ' + d.view.tarikh + '\n⏰ ' + d.view.masa + '\n';
-  if (ev.meetUrl) t += '\n🎥 Sertai sesi:\n' + ev.meetUrl + '\n';
-  if (ev.formId) t += '\n📝 Borang kehadiran (isi untuk terima e-sijil):\n' + (ev.formShortUrl || ev.formUrl) + '\n';
-  if (ev.mata) t += '\n⭐ ' + ev.mata + ' mata CPD\n';
-  return t;
-}
-
 /* ---------- tindakan ---------- */
 function tplUrl(){ var u = $('tpl_url').value.trim(); if (!u) return toast('Tampal pautan dahulu', true);
-  call('Menyalin templat…', 'apiTemplateFromUrl', S.cur, u).then(function(d){ show(d); toast('Templat sedia ✓ — cuba Pratonton'); }); }
+  call('Menyalin templat…', 'apiTemplateFromUrl', S.cur, u).then(function(d){ show(d); toast('Templat sedia. Cuba Pratonton.'); }); }
 function tplUpload(){
   var f = $('tpl_file').files[0]; if (!f) return toast('Pilih fail dahulu', true);
   if (f.size > 20 * 1024 * 1024) return toast('Fail melebihi 20 MB', true);
   var r = new FileReader();
-  r.onload = function(){ call('Memuat naik & menukar ke Google Slides…', 'apiUploadTemplate', S.cur, f.name, String(r.result).split(',')[1])
-    .then(function(d){ show(d); toast('Templat sedia ✓ — cuba Pratonton'); }).catch(function(){}); };
+  r.onload = function(){ call('Memuat naik dan menukar ke Google Slides…', 'apiUploadTemplate', S.cur, f.name, String(r.result).split(',')[1])
+    .then(function(d){ show(d); toast('Templat sedia. Cuba Pratonton.'); }).catch(function(){}); };
   r.readAsDataURL(f);
 }
 function preview(send){
-  call(send ? 'Menjana & menghantar contoh…' : 'Menjana pratonton…', 'apiPreview', S.cur, $('pv_nama').value, !!send).then(function(p){
+  call(send ? 'Menjana dan menghantar contoh…' : 'Menjana pratonton…', 'apiPreview', S.cur, $('pv_nama').value, !!send).then(function(p){
     var ph = p.placeholders.length ? p.placeholders.map(function(x){
-      return '<span class="tag ' + (x.ok ? 't-ok' : 't-bad') + '">' + esc(x.raw) + (x.ok ? ' ✓' : ' ✗') + '</span>'; }).join(' ')
-      : '<span class="bad">Tiada tag ditemui — tambah &lt;&lt;NAMA PENUH&gt;&gt; dalam templat.</span>';
+      return '<span class="stat-pill ' + (x.ok ? 'ok' : 'bad') + '">' + esc(x.raw) + '</span>'; }).join('')
+      : '<span class="bad">Tiada tag ditemui. Tambah &lt;&lt;NAMA PENUH&gt;&gt; dalam templat.</span>';
     var bad = p.placeholders.some(function(x){ return !x.ok; });
-    $('pv_out').innerHTML = '<div class="notice ' + (bad ? '' : 'good') + '">' + linkBox(p.url, '📄 Buka PDF pratonton') +
-      '<div style="margin-top:6px">Tag dalam templat: ' + ph + '</div>' +
-      (bad ? '<div style="margin-top:6px">Tag ✗ tidak sepadan dengan mana-mana medan — semak ejaan.</div>' : '') +
-      (p.sentTo ? '<div style="margin-top:6px">Contoh dihantar ke ' + esc(p.sentTo) + '.</div>' : '') + '</div>';
+    $('pv_out').innerHTML = '<div class="note ' + (bad ? '' : 'ok') + '">' + linkBox(p.url, 'Buka PDF pratonton') +
+      '<div style="margin-top:10px">Tag dalam templat:</div><div class="tagres">' + ph + '</div>' +
+      (bad ? '<div style="margin-top:8px">Tag berwarna merah tidak sepadan dengan mana-mana medan. Semak ejaannya.</div>' : '') +
+      (p.sentTo ? '<div style="margin-top:8px">Contoh dihantar ke ' + esc(p.sentTo) + '.</div>' : '') + '</div>';
   });
 }
-function mkMeet(){ call('Menjana pautan Google Meet…', 'apiCreateMeet', S.cur).then(function(d){ show(d); toast('Pautan Meet sedia ✓'); }); }
+function mkMeet(){ call('Menjana pautan Google Meet…', 'apiCreateMeet', S.cur).then(function(d){ show(d); toast('Pautan Meet sedia'); }); }
 function setMeet(){ var u = $('meet_url').value.trim(); if (!/^https?:\/\//.test(u)) return toast('Pautan tidak sah', true);
-  call('Menyimpan…', 'apiUpdateEvent', S.cur, { meetUrl: u }).then(function(d){ show(d); toast('Disimpan ✓'); }); }
-function mkForm(){ call('Mencipta borang kehadiran…', 'apiCreateForm', S.cur).then(function(d){ show(d); toast('Borang & QR sedia ✓'); }); }
+  call('Menyimpan…', 'apiUpdateEvent', S.cur, { meetUrl: u }).then(function(d){ show(d); toast('Disimpan'); }); }
+function mkForm(){ call('Mencipta borang kehadiran…', 'apiCreateForm', S.cur).then(function(d){ show(d); toast('Borang dan QR sedia'); }); }
 function setOpen(o){ call(o ? 'Membuka borang…' : 'Menutup borang…', 'apiSetFormOpen', S.cur, o).then(show); }
 function setAuto(on){
-  if (!on && !confirm('Matikan sijil automatik? Peserta yang isi borang selepas ini tidak akan terima sijil secara automatik.')) return;
-  call(on ? 'Menghidupkan…' : 'Mematikan…', 'apiSetAuto', S.cur, on).then(function(d){ show(d); toast(on ? 'Sijil automatik ON ✓' : 'Sijil automatik OFF'); });
+  if (!on && !confirm('Matikan sijil automatik? Peserta yang mengisi borang selepas ini tidak akan menerima sijil secara automatik.')) return;
+  call(on ? 'Menghidupkan…' : 'Mematikan…', 'apiSetAuto', S.cur, on).then(function(d){ show(d); toast(on ? 'Sijil automatik dihidupkan' : 'Sijil automatik dimatikan'); });
 }
 function pending(){
-  call('Memproses peserta yang belum dapat sijil… (boleh ambil beberapa minit)', 'apiProcessPending', S.cur).then(function(r){
-    var m = r.DIHANTAR + ' dihantar, ' + r.GAGAL + ' gagal' + (r.baki ? ', ' + r.baki + ' belum sempat — tekan sekali lagi' : '');
+  call('Memproses peserta yang belum menerima sijil. Ini boleh mengambil beberapa minit.', 'apiProcessPending', S.cur).then(function(r){
+    var m = r.DIHANTAR + ' dihantar, ' + r.GAGAL + ' gagal' + (r.baki ? ', ' + r.baki + ' belum sempat. Tekan sekali lagi.' : '');
     toast(m, r.GAGAL > 0); if (r.ralat.length) alert('Ralat:\n' + r.ralat.join('\n')); refresh();
   });
 }
 function manual(){
   var n = $('m_nama').value.trim(), e = $('m_emel').value.trim(); if (!n || !e) return toast('Isi nama dan emel', true);
-  call('Menjana & menghantar sijil…', 'apiSendManual', S.cur, n, e).then(function(d){ show(d); toast('Sijil dihantar ke ' + e + ' ✓'); });
+  call('Menjana dan menghantar sijil…', 'apiSendManual', S.cur, n, e).then(function(d){ show(d); toast('Sijil dihantar ke ' + e); });
 }
 function saveSet(kind){
   var p = {};
@@ -371,10 +642,10 @@ function saveSet(kind){
   else if (kind === 'borang') p = { medanTambahan: $('e_medan').value };
   else if (kind === 'emel') p = { namaPengirim: $('e_pengirim').value, subjekEmel: $('e_subjek').value, badanEmel: $('e_badan').value };
   if (kind === 'sesi' && !String(p.tajuk).trim()) return toast('Tajuk tidak boleh kosong', true);
-  call('Menyimpan…', 'apiUpdateEvent', S.cur, p).then(function(d){ show(d); toast('Disimpan ✓'); });
+  call('Menyimpan…', 'apiUpdateEvent', S.cur, p).then(function(d){ show(d); toast('Disimpan'); });
 }
 function removeEv(){
-  if (!confirm('Buang sesi ini daripada senarai? Fail dalam Google Drive (templat, borang, sijil) TIDAK dipadam.')) return;
+  if (!confirm('Buang program ini daripada senarai? Fail dalam Google Drive (templat, borang, sijil) tidak dipadam.')) return;
   call('Membuang…', 'apiRemoveEvent', S.cur).then(function(d){ S.events = d.events; home(); });
 }
 
@@ -388,15 +659,16 @@ function drawQr(text, title){
   var c = document.createElement('canvas'); c.width = 600; c.height = 780;
   var g = c.getContext('2d');
   g.fillStyle = '#fff'; g.fillRect(0, 0, 600, 780);
-  g.fillStyle = '#0f6b5c'; g.fillRect(0, 0, 600, 14);
-  g.fillStyle = '#111'; g.textAlign = 'center';
-  g.font = 'bold 30px sans-serif'; g.fillText('IMBAS UNTUK KEHADIRAN', 300, 62);
+  g.fillStyle = '#0B3F42'; g.fillRect(0, 0, 600, 16);
+  g.fillStyle = '#C79A3B'; g.fillRect(0, 16, 600, 4);
+  g.fillStyle = '#12262B'; g.textAlign = 'center';
+  g.font = '600 32px Georgia, serif'; g.fillText('Imbas untuk rekod kehadiran', 300, 70);
   g.font = '20px sans-serif';
   var lines = wrap(g, title, 540).slice(0, 2);
-  lines.forEach(function(l, i){ g.fillText(l, 300, 96 + i * 26); });
-  g.drawImage(qc, 60, 150, 480, 480);
-  g.font = '18px sans-serif'; g.fillStyle = '#444'; g.fillText('Isi borang untuk terima e-sijil melalui emel', 300, 672);
-  g.font = 'bold 20px monospace'; g.fillStyle = '#0f6b5c'; g.fillText(text.replace(/^https?:\/\//, ''), 300, 712);
+  lines.forEach(function(l, i){ g.fillText(l, 300, 106 + i * 26); });
+  g.drawImage(qc, 60, 158, 480, 480);
+  g.font = '18px sans-serif'; g.fillStyle = '#566A6D'; g.fillText('Isi borang untuk menerima e-sijil melalui emel', 300, 678);
+  g.font = '600 20px sans-serif'; g.fillStyle = '#0F5A5C'; g.fillText(text.replace(/^https?:\/\//, ''), 300, 718);
   S.qr = c.toDataURL('image/png');
   box.innerHTML = '<img src="' + S.qr + '" alt="Kod QR borang kehadiran">';
   var a = $('qrdl'); if (a) a.href = S.qr;
@@ -407,7 +679,7 @@ function wrap(g, text, max){
   if (cur) lines.push(cur); return lines;
 }
 function saveQr(){ if (!S.qr) return;
-  call('Menyimpan QR ke Drive…', 'apiSaveQr', S.cur, S.qr).then(function(url){ window.open(url, '_blank'); toast('QR disimpan dalam folder sesi ✓'); }); }
+  call('Menyimpan QR ke Drive…', 'apiSaveQr', S.cur, S.qr).then(function(url){ window.open(url, '_blank'); toast('QR disimpan dalam folder program'); }); }
 
 start();
 </script>
