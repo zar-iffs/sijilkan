@@ -2,6 +2,10 @@
 
 Versi semasa dipaparkan di bahagian bawah halaman Sijilkan. Bandingkan dengan versi terkini di bawah. Jika nombor anda lebih rendah, kemas kini mengikut panduan dalam `pemasangan/PANDUAN.md`.
 
+## 1.0.1 (9 Disember 2026)
+
+- Pembetulan ejaan: "Urus setia" (sebelum ini "Urusetia") dalam emel sijil dan nama pengirim lalai.
+
 ## 1.0.0 (9 Disember 2026)
 
 Keluaran pertama.

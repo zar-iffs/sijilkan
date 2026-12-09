@@ -8,7 +8,7 @@
  */
 
 const APP_NAME = 'Sijilkan';
-const VERSION = '1.0.0'; /* naikkan setiap kali ada perubahan, dan catat dalam CHANGELOG.md */
+const VERSION = '1.0.1'; /* naikkan setiap kali ada perubahan, dan catat dalam CHANGELOG.md */
 const TZ = 'Asia/Kuala_Lumpur';
 const F_NAMA = 'Nama Penuh';
 const F_EMEL = 'Emel';
@@ -23,7 +23,7 @@ const DEFAULT_BODY = [
   '',
   'Sekian, terima kasih.',
   '',
-  'Urusetia {{TAJUK}}'
+  'Urus setia {{TAJUK}}'
 ].join('\n');
 
 const LOG_KEYS = ['masa', 'acaraId', 'responseId', 'nama', 'emel', 'noSijil', 'status', 'pdfUrl', 'catatan'];
@@ -619,7 +619,7 @@ function sendCert_(ev, to, values, pdf) {
     subject: fill_(ev.subjekEmel || DEFAULT_SUBJECT, values),
     body: body,
     htmlBody: escapeHtml_(body).replace(/\n/g, '<br>'),
-    name: (ev.namaPengirim || ('Urusetia ' + ev.tajuk)).slice(0, 70),
+    name: (ev.namaPengirim || ('Urus setia ' + ev.tajuk)).slice(0, 70),
     attachments: [pdf]
   });
 }

@@ -615,7 +615,7 @@ function show(d){
     (s5 ? 'Matikan selepas program tamat dan semua sijil dihantar.' : (ready ? 'Sedia untuk dihidupkan.' : 'Siapkan langkah 2 dan 4 dahulu.')) + '</span></div>' +
     '<button class="btn ' + (s5 ? 'danger' : 'lg') + '" onclick="setAuto(' + (!s5) + ')" ' + (!s5 && !ready ? 'disabled' : '') + '>' + (s5 ? 'Matikan' : 'Hidupkan') + '</button></div>' +
     setBlock('Tetapan emel sijil', 'sliders',
-      '<label for="e_pengirim">Nama pengirim emel</label><input id="e_pengirim" value="' + esc(ev.namaPengirim) + '" placeholder="Cth: Urusetia Bengkel Pengurusan Stor">' +
+      '<label for="e_pengirim">Nama pengirim emel</label><input id="e_pengirim" value="' + esc(ev.namaPengirim) + '" placeholder="Cth: Urus setia Bengkel Pengurusan Stor">' +
       '<label for="e_subjek">Subjek emel</label><input id="e_subjek" value="' + esc(ev.subjekEmel) + '">' +
       '<label for="e_badan">Isi emel</label><textarea id="e_badan" style="min-height:170px">' + esc(ev.badanEmel) + '</textarea>' +
       '<p class="hint">Tag yang boleh digunakan: {{NAMA PENUH}}, {{TAJUK}}, {{TARIKH}}, {{NO SIJIL}}.</p>' +
