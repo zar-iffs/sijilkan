@@ -6,6 +6,46 @@ Dibina dengan Google Apps Script. Berjalan dalam akaun Google pemilik, tanpa pel
 
 **Mahu guna sendiri?** Ikut [panduan pemasangan](pemasangan/PANDUAN.md). Tak perlu pengetahuan pengaturcaraan.
 
+## Tangkap skrin
+
+Semua contoh di bawah menggunakan data olok-olok.
+
+**Halaman utama**: senarai program dan satu butang untuk memulakan program baharu.
+
+![Halaman utama](docs/tangkap-skrin/1-halaman-utama.png)
+
+**Program**: lima langkah di sebelah kiri, dan satu panel bagi setiap langkah.
+
+![Halaman program](docs/tangkap-skrin/2-program.png)
+
+**Pautan sesi**: pautan Google Meet dan teks hebahan WhatsApp yang siap disalin.
+
+![Pautan sesi](docs/tangkap-skrin/3-pautan-sesi.png)
+
+**Borang kehadiran dan kod QR**: borang dijana sendiri, bersama poster QR untuk dipaparkan atau dikongsi.
+
+![Borang kehadiran dan kod QR](docs/tangkap-skrin/4-borang-kehadiran-qr.png)
+
+**Templat sijil**: tag seperti `<<NAMA PENUH>>` ditaip dalam templat Google Slides dan diganti secara automatik. Klik tag untuk menyalinnya.
+
+![Templat sijil](docs/tangkap-skrin/5-templat-sijil.png)
+
+**Layari Drive**: pilih templat terus daripada Google Drive, dengan pilihan folder lalai.
+
+![Layari Drive](docs/tangkap-skrin/6-layari-drive.png)
+
+**Peserta dan sijil**: senarai dikemas kini sendiri, dengan status penghantaran bagi setiap peserta.
+
+![Peserta dan sijil](docs/tangkap-skrin/7-peserta-dan-sijil.png)
+
+**Senarai kehadiran (PDF)**: dijana daripada jawapan borang, sesuai untuk dimuat naik sebagai bukti kehadiran.
+
+![Senarai kehadiran PDF](docs/tangkap-skrin/8-senarai-kehadiran-pdf.png)
+
+**Paparan telefon**: halaman menyesuaikan diri dengan skrin kecil.
+
+![Paparan telefon](docs/tangkap-skrin/9-paparan-telefon.png)
+
 ## Struktur
 
 ```
@@ -13,6 +53,7 @@ src/Code.gs          logik (borang, sijil, emel, log)
 src/Index.html       antara muka web app
 src/appsscript.json  manifes (kebenaran + perkhidmatan Google)
 pemasangan/          panduan pemasangan untuk pengguna lain
+docs/tangkap-skrin/  tangkap skrin untuk README
 CHANGELOG.md         versi dan catatan perubahan
 pemasangan/PRIVASI.md, TERMA.md  dasar privasi dan terma (juga dalam pautan footer web app)
 .github/workflows/   deploy automatik bila push ke main

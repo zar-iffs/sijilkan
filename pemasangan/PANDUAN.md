@@ -52,6 +52,8 @@ Biarkan folder itu terbuka. Anda akan menyalin kandungan tiga fail ini pada baha
 5. Salin **Web app URL**. Simpan sebagai penanda halaman (bookmark).
 6. Buka URL itu. Anda akan nampak halaman Sijilkan.
 
+   ![Halaman utama Sijilkan](../docs/tangkap-skrin/1-halaman-utama.png)
+
 **Jika pelayar anda log masuk beberapa akaun Google** dan URL gagal dibuka ("Unable to open the file"), tukar `/macros/s/` dalam URL kepada `/macros/u/0/s/` (atau `/u/1/`, `/u/2/` mengikut akaun yang betul). Cara lain: buka profil Chrome berasingan dan log masuk dengan satu akaun sahaja.
 
 ## Bahagian E. Cuba buat pertama kali
