@@ -188,22 +188,18 @@ function apiAttendancePdf(id) {
     const emel = txt(m[norm_(F_EMEL)]).toLowerCase();
     if (emel && seen[emel]) return;
     if (emel) seen[emel] = true;
-    const ts = r.getTimestamp();
-    const sameDay = Utilities.formatDate(ts, TZ, 'yyyy-MM-dd') === ev.tarikh;
-    rows.push([txt(m[norm_(F_NAMA)])].concat(extras.map(t => txt(m[norm_(t)])))
-      .concat([Utilities.formatDate(ts, TZ, sameDay ? 'h:mm a' : 'd/M/yyyy h:mm a')]));
+    rows.push([txt(m[norm_(F_NAMA)])].concat(extras.map(t => txt(m[norm_(t)]))));
   });
   if (!rows.length) throw new Error('Belum ada peserta yang mengisi borang.');
 
   const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const heads = ['Bil.', 'Nama'].concat(extras).concat(['Masa hadir']);
+  const heads = ['Bil.', 'Nama'].concat(extras);
   const info = [['Tajuk', ev.tajuk], ['Tarikh', tarikhMelayu_(ev.tarikh)], ['Masa', masaRange_(ev)]];
   if (tempatText_(ev)) info.push([tempatLabel_(ev), tempatText_(ev)]);
   info.push(['Jumlah kehadiran', rows.length + ' orang']);
-  const now = Utilities.formatDate(new Date(), TZ, 'd/M/yyyy, h:mm a');
-  const wNum = 5, wTime = 13, wNama = extras.length ? 30 : 60;
-  const wExtra = extras.length ? Math.floor((100 - wNum - wTime - wNama) / extras.length) : 0;
-  const widths = [wNum, wNama].concat(extras.map(() => wExtra)).concat([wTime]);
+  const wNum = 6, wNama = extras.length ? 36 : 94;
+  const wExtra = extras.length ? Math.floor((100 - wNum - wNama) / extras.length) : 0;
+  const widths = [wNum, wNama].concat(extras.map(() => wExtra));
 
   const html = '<html><head><meta charset="utf-8"><style>' +
     'body{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#000;margin:0}' +
@@ -215,14 +211,12 @@ function apiAttendancePdf(id) {
     'table.list{border-collapse:collapse;width:100%;table-layout:fixed}' +
     'table.list th,table.list td{border:1px solid #000;padding:5px 6px;text-align:left;vertical-align:top;font-size:9.5pt;word-wrap:break-word}' +
     'table.list th{background:#e6e6e6;font-weight:bold}td.n,th.n{text-align:center}' +
-    '.foot{margin-top:18px;font-size:8pt;color:#555}' +
-    '</style></head><body>' +
+        '</style></head><body>' +
     '<h1>SENARAI KEHADIRAN</h1><p class="sub">&nbsp;</p>' +
     '<table class="info">' + info.map(r => '<tr><td class="k">' + e(r[0]) + '</td><td class="c">:</td><td>' + e(r[1]) + '</td></tr>').join('') + '</table>' +
     '<table class="list"><tr>' + heads.map((h, i) => '<th' + (i === 0 ? ' class="n"' : '') + ' style="width:' + widths[i] + '%">' + e(h) + '</th>').join('') + '</tr>' +
     rows.map((r, i) => '<tr><td class="n">' + (i + 1) + '</td>' + r.map(c => '<td>' + e(c) + '</td>').join('') + '</tr>').join('') +
-    '</table>' +
-    '<p class="foot">Dijana daripada rekod borang kehadiran pada ' + e(now) + '.</p></body></html>';
+    '</table></body></html>';
 
   const pdf = HtmlService.createHtmlOutput(html).getBlob().getAs('application/pdf')
     .setName('Senarai kehadiran – ' + safeName_(ev.tajuk) + '.pdf');
