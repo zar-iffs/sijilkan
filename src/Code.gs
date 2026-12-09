@@ -29,7 +29,7 @@ const LOG_KEYS = ['masa', 'acaraId', 'responseId', 'nama', 'emel', 'noSijil', 's
 const BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos',
   'September', 'Oktober', 'November', 'Disember'];
 const ST = { OK: 'DIHANTAR', FAIL: 'GAGAL', BUSY: 'PROSES', DUP: 'DUPLIKAT' };
-const EDITABLE = ['tajuk', 'tarikh', 'mula', 'tamat', 'mata', 'prefixSijil', 'uppercase', 'namaPengirim',
+const EDITABLE = ['tajuk', 'tarikh', 'mula', 'tamat', 'mod', 'tempat', 'mata', 'prefixSijil', 'uppercase', 'namaPengirim',
   'subjekEmel', 'badanEmel', 'medanTambahan', 'meetUrl'];
 const SLIDES_MIME = 'application/vnd.google-apps.presentation';
 
@@ -79,6 +79,8 @@ function apiCreateEvent(d) {
     tarikh: d.tarikh,
     mula: hhmm_(d.mula || '14:30'),
     tamat: hhmm_(d.tamat || '17:00'),
+    mod: modOf_(d.mod),
+    tempat: String(d.tempat || '').trim(),
     mata: d.mata || '',
     prefixSijil: d.prefixSijil || '',
     uppercase: true,
@@ -122,7 +124,7 @@ function apiGetEvent(id) {
   }
   return {
     ev: ev,
-    view: { tarikh: tarikhMelayu_(ev.tarikh), masa: masaRange_(ev) },
+    view: { tarikh: tarikhMelayu_(ev.tarikh), masa: masaRange_(ev), tempat: tempatText_(ev) },
     links: {
       folder: 'https://drive.google.com/drive/folders/' + ev.folderId,
       template: ev.templateId ? 'https://docs.google.com/presentation/d/' + ev.templateId + '/edit' : '',
@@ -149,6 +151,8 @@ function apiUpdateEvent(id, patch) {
   });
   if (patch && patch.mula) ev.mula = hhmm_(patch.mula);
   if (patch && patch.tamat) ev.tamat = hhmm_(patch.tamat);
+  ev.mod = modOf_(ev.mod);
+  ev.tempat = String(ev.tempat || '').trim();
   ev.uppercase = isOn_(ev.uppercase);
   saveEvent_(ev);
   return apiGetEvent(id);
@@ -170,31 +174,60 @@ function apiRemoveEvent(id, deleteFiles) {
   return apiInit();
 }
 
-/** Senarai kehadiran (semua yang mengisi borang) sebagai PDF dalam folder program. */
+/** Senarai kehadiran rasmi (PDF) daripada jawapan borang. Satu baris bagi setiap emel (isian berulang diabaikan). */
 function apiAttendancePdf(id) {
   const ev = getEvent_(id);
   if (!ev.formId) throw new Error('Borang belum dicipta.');
-  const form = FormApp.openById(ev.formId);
-  const resp = form.getResponses();
-  if (!resp.length) throw new Error('Belum ada peserta yang mengisi borang.');
-  const heads = ['Nama', 'Emel'].concat(extraFields_(ev).map(f => f.title));
-  const rows = resp.map(r => {
+  const extras = extraFields_(ev).map(f => f.title);
+  const seen = {};
+  const rows = [];
+  FormApp.openById(ev.formId).getResponses().forEach(r => {
     const m = {};
     r.getItemResponses().forEach(ir => { m[norm_(ir.getItem().getTitle())] = ir.getResponse(); });
-    const base = [m[norm_(F_NAMA)], m[norm_(F_EMEL)]];
-    const ex = extraFields_(ev).map(f => m[norm_(f.title)]);
-    return base.concat(ex).map(v => Array.isArray(v) ? v.join(', ') : String(v == null ? '' : v));
+    const txt = v => (Array.isArray(v) ? v.join(', ') : String(v == null ? '' : v)).trim();
+    const emel = txt(m[norm_(F_EMEL)]).toLowerCase();
+    if (emel && seen[emel]) return;
+    if (emel) seen[emel] = true;
+    const ts = r.getTimestamp();
+    const sameDay = Utilities.formatDate(ts, TZ, 'yyyy-MM-dd') === ev.tarikh;
+    rows.push([txt(m[norm_(F_NAMA)])].concat(extras.map(t => txt(m[norm_(t)])))
+      .concat([Utilities.formatDate(ts, TZ, sameDay ? 'h:mm a' : 'd/M/yyyy h:mm a')]));
   });
+  if (!rows.length) throw new Error('Belum ada peserta yang mengisi borang.');
+
   const e = s => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+  const heads = ['Bil.', 'Nama'].concat(extras).concat(['Masa hadir']);
+  const info = [['Tajuk', ev.tajuk], ['Tarikh', tarikhMelayu_(ev.tarikh)], ['Masa', masaRange_(ev)]];
+  if (tempatText_(ev)) info.push([tempatLabel_(ev), tempatText_(ev)]);
+  info.push(['Jumlah kehadiran', rows.length + ' orang']);
+  const now = Utilities.formatDate(new Date(), TZ, 'd/M/yyyy, h:mm a');
+  const wNum = 5, wTime = 13, wNama = extras.length ? 30 : 60;
+  const wExtra = extras.length ? Math.floor((100 - wNum - wTime - wNama) / extras.length) : 0;
+  const widths = [wNum, wNama].concat(extras.map(() => wExtra)).concat([wTime]);
+
   const html = '<html><head><meta charset="utf-8"><style>' +
-    'body{font-family:Arial,sans-serif;font-size:10pt;color:#111}h1{font-size:15pt;margin:0 0 4px}' +
-    'p{margin:0 0 3px;color:#444}table{border-collapse:collapse;width:100%;margin-top:14px}' +
-    'th,td{border:1px solid #999;padding:5px 7px;text-align:left;vertical-align:top}th{background:#e8eeee}' +
-    '</style></head><body><h1>Senarai Kehadiran</h1><p><b>' + e(ev.tajuk) + '</b></p>' +
-    '<p>' + e(tarikhMelayu_(ev.tarikh)) + (masaRange_(ev) ? ', ' + e(masaRange_(ev)) : '') + '</p>' +
-    '<p>Jumlah kehadiran: ' + rows.length + '</p><table><tr><th>Bil.</th>' + heads.map(h => '<th>' + e(h) + '</th>').join('') + '</tr>' +
-    rows.map((r, i) => '<tr><td>' + (i + 1) + '</td>' + r.map(c => '<td>' + e(c) + '</td>').join('') + '</tr>').join('') +
-    '</table></body></html>';
+    'body{font-family:Arial,Helvetica,sans-serif;font-size:10pt;color:#000;margin:0}' +
+    'h1{font-size:15pt;text-align:center;margin:0 0 2px;letter-spacing:1px}' +
+    '.sub{text-align:center;font-size:9.5pt;color:#333;margin:0 0 14px}' +
+    'table.info{border-collapse:collapse;margin:0 0 14px;width:100%}' +
+    'table.info td{padding:3px 6px;vertical-align:top;font-size:10pt;border:0}' +
+    'table.info td.k{width:120px;font-weight:bold}table.info td.c{width:10px}' +
+    'table.list{border-collapse:collapse;width:100%;table-layout:fixed}' +
+    'table.list th,table.list td{border:1px solid #000;padding:5px 6px;text-align:left;vertical-align:top;font-size:9.5pt;word-wrap:break-word}' +
+    'table.list th{background:#e6e6e6;font-weight:bold}td.n,th.n{text-align:center}' +
+    'table.sign{width:100%;border-collapse:collapse;margin-top:34px;page-break-inside:avoid}' +
+    'table.sign td{width:50%;vertical-align:top;font-size:10pt;padding:0 6px;border:0}' +
+    '.line{border-bottom:1px solid #000;height:46px;margin:0 30px 4px 0}.foot{margin-top:18px;font-size:8pt;color:#555}' +
+    '</style></head><body>' +
+    '<h1>SENARAI KEHADIRAN</h1><p class="sub">&nbsp;</p>' +
+    '<table class="info">' + info.map(r => '<tr><td class="k">' + e(r[0]) + '</td><td class="c">:</td><td>' + e(r[1]) + '</td></tr>').join('') + '</table>' +
+    '<table class="list"><tr>' + heads.map((h, i) => '<th' + (i === 0 ? ' class="n"' : '') + ' style="width:' + widths[i] + '%">' + e(h) + '</th>').join('') + '</tr>' +
+    rows.map((r, i) => '<tr><td class="n">' + (i + 1) + '</td>' + r.map(c => '<td>' + e(c) + '</td>').join('') + '</tr>').join('') +
+    '</table>' +
+    '<table class="sign"><tr><td><div class="line"></div>Disediakan oleh:<br>Nama / Jawatan:<br>Tarikh:</td>' +
+    '<td><div class="line"></div>Disahkan oleh:<br>Nama / Jawatan:<br>Tarikh:</td></tr></table>' +
+    '<p class="foot">Dijana daripada rekod borang kehadiran pada ' + e(now) + '.</p></body></html>';
+
   const pdf = HtmlService.createHtmlOutput(html).getBlob().getAs('application/pdf')
     .setName('Senarai kehadiran – ' + safeName_(ev.tajuk) + '.pdf');
   const file = folder_(ev).createFile(pdf);
@@ -559,6 +592,7 @@ function valuesFor_(ev, ans, no) {
     'TAJUK': ev.tajuk || '',
     'TARIKH': tarikhMelayu_(ev.tarikh),
     'MASA': masaRange_(ev),
+    'TEMPAT': tempatText_(ev), 'PLATFORM': tempatText_(ev),
     'MATA': ev.mata || '', 'MATA CPD': ev.mata || '',
     'NO SIJIL': no || '', 'NO. SIJIL': no || '',
     'TARIKH HARI INI': tarikhMelayu_(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'))
@@ -820,6 +854,16 @@ function to12_(t) {
   const ap = h >= 12 ? 'pm' : 'am';
   h = h % 12 || 12;
   return h + ':' + m[2] + ap;
+}
+
+/** Kaedah program: fizikal, dalam talian atau hibrid. */
+function modOf_(m) { return ['fizikal', 'talian', 'hibrid'].indexOf(m) >= 0 ? m : 'fizikal'; }
+function tempatLabel_(ev) {
+  const m = modOf_(ev.mod);
+  return m === 'talian' ? 'Platform' : m === 'hibrid' ? 'Tempat / Platform' : 'Tempat';
+}
+function tempatText_(ev) {
+  return String(ev.tempat || '').trim() || (modOf_(ev.mod) === 'talian' ? 'Google Meet' : '');
 }
 
 function masaRange_(ev) {
