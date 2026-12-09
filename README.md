@@ -4,16 +4,19 @@ Satu tempat untuk urus program: pautan sesi dalam talian, borang kehadiran denga
 
 Dibina dengan Google Apps Script. Berjalan dalam akaun Google pemilik, tanpa pelayan luar.
 
+**Mahu guna sendiri?** Ikut [panduan pemasangan](pemasangan/PANDUAN.md). Tak perlu pengetahuan pengaturcaraan.
+
 ## Struktur
 
 ```
 src/Code.gs          logik (borang, sijil, emel, log)
 src/Index.html       antara muka web app
 src/appsscript.json  manifes (kebenaran + perkhidmatan Google)
+pemasangan/          panduan pemasangan untuk pengguna lain
 .github/workflows/   deploy automatik bila push ke main
 ```
 
-## Pemasangan automatik (sekali sahaja)
+## Pemasangan automatik (untuk pemilik repo)
 
 1. Di komputer: pasang Node.js, kemudian jalankan
    `npm install -g @google/clasp` dan `clasp login`.
