@@ -4,10 +4,11 @@
  * ke emel peserta sebaik sahaja borang diisi.
  *
  * Berjalan atas akaun Google anda sendiri (web app "Only myself").
- * Versi 1.0 — Disember 2026
+ * © 2026 Zar S.
  */
 
 const APP_NAME = 'Sijilkan';
+const VERSION = '1.0.0'; /* naikkan setiap kali ada perubahan, dan catat dalam CHANGELOG.md */
 const TZ = 'Asia/Kuala_Lumpur';
 const F_NAMA = 'Nama Penuh';
 const F_EMEL = 'Emel';
@@ -36,7 +37,8 @@ const SLIDES_MIME = 'application/vnd.google-apps.presentation';
 /* ====================== Web app ====================== */
 
 function doGet() {
-  return HtmlService.createHtmlOutputFromFile('Index')
+  const html = HtmlService.createHtmlOutputFromFile('Index').getContent().replace(/__VERSI__/g, VERSION);
+  return HtmlService.createHtmlOutput(html)
     .setTitle(APP_NAME)
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
@@ -387,7 +389,7 @@ function apiCreateForm(id) {
   const form = FormApp.create('Kehadiran – ' + ev.tajuk);
   form.setTitle('Kehadiran: ' + ev.tajuk)
     .setDescription(tarikhMelayu_(ev.tarikh) + ' · ' + masaRange_(ev) +
-      '\n\nSila isi borang ini untuk merekod kehadiran. E-sijil akan dihantar ke emel anda secara automatik.')
+      '\n\nSila isi borang ini untuk merekod kehadiran. E-sijil akan dihantar ke emel anda secara automatik. Maklumat yang anda berikan hanya digunakan untuk merekod kehadiran dan menghantar e-sijil bagi program ini.')
     .setConfirmationMessage('Terima kasih, kehadiran anda telah direkodkan. E-sijil akan dihantar ke emel anda dalam beberapa minit. Sila semak juga folder Spam / Promotions.')
     .setAllowResponseEdits(false)
     .setShowLinkToRespondAgain(false);

@@ -1,0 +1,15 @@
+# Catatan perubahan
+
+Versi semasa dipaparkan di bahagian bawah halaman Sijilkan. Bandingkan dengan versi terkini di bawah. Jika nombor anda lebih rendah, kemas kini mengikut panduan dalam `pemasangan/PANDUAN.md`.
+
+## 1.0.0 (9 Disember 2026)
+
+Keluaran pertama.
+
+- Cipta program: tajuk, tarikh, masa, kaedah (bersemuka, dalam talian, hibrid) dan tempat atau platform.
+- Pautan sesi: jana Google Meet atau tampal pautan sendiri, serta teks hebahan WhatsApp.
+- Borang kehadiran dengan kod QR, soalan tambahan boleh diubah.
+- Templat sijil daripada Google Slides, PowerPoint atau gambar. Layari Drive, dengan folder lalai.
+- Sijil automatik dihantar ke emel sebaik sahaja borang diisi, dengan pratonton dan hantar manual.
+- Senarai peserta dikemas kini sendiri. PDF senarai kehadiran dan pautan Sheets.
+- Padam program (folder dipindahkan ke Tong Sampah Drive).

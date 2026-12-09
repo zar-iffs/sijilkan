@@ -13,6 +13,8 @@ src/Code.gs          logik (borang, sijil, emel, log)
 src/Index.html       antara muka web app
 src/appsscript.json  manifes (kebenaran + perkhidmatan Google)
 pemasangan/          panduan pemasangan untuk pengguna lain
+CHANGELOG.md         versi dan catatan perubahan
+pemasangan/PRIVASI.md, TERMA.md  dasar privasi dan terma (juga dalam pautan footer web app)
 .github/workflows/   deploy automatik bila push ke main
 ```
 
@@ -42,3 +44,7 @@ Ubah fail dalam `src/`, commit dan push. Selesai.
 ## Had Google (akaun Gmail biasa)
 
 100 emel sehari. Akaun Workspace: 1,500 sehari.
+
+## Hak cipta
+
+© 2026 Zar S. Hak cipta terpelihara.

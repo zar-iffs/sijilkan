@@ -20,7 +20,10 @@
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased}
+body{margin:0;background:var(--paper);color:var(--ink);font:400 15px/1.55 var(--sans);-webkit-font-smoothing:antialiased;display:flex;flex-direction:column;min-height:100vh}
+main.wrap{width:100%;flex:1}
+.credit{border-top:1px solid var(--line);margin-top:36px;padding:16px 0 22px;font-size:12.5px;color:var(--mute)}
+.credit .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 18px}
 a{color:var(--teal2)}
 .wrap{max-width:1080px;margin:0 auto;padding:0 20px}
 .ic{flex:none;vertical-align:-3px}
@@ -132,6 +135,8 @@ details.plain summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(
 .dlg-row .md{font-size:12px;color:var(--mute);white-space:nowrap}
 .dlg-row .ik{color:var(--teal2);display:inline-flex}
 .dlg-empty{padding:28px 16px;text-align:center;color:var(--mute);font-size:14px}
+.legal{padding:14px 20px}.legal h4{margin:16px 0 4px;font:600 15px var(--serif)}.legal h4:first-child{margin-top:4px}.legal p{margin:0;font-size:14px;color:var(--ink)}
+.credit button{border:0;background:none;padding:0;font:inherit;color:var(--teal2);cursor:pointer;text-decoration:underline}
 .dlg-f{padding:10px 18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 .lb{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:5px 5px 5px 12px;margin-top:10px}
 .lb a{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
@@ -252,6 +257,7 @@ tr:last-child td{border-bottom:0}
   </div>
 </header>
 <main class="wrap" id="app"><div class="panel"><div class="pb">Memuatkan…</div></div></main>
+<footer class="credit"><div class="wrap"><span>Sijilkan versi __VERSI__. &copy; 2026 Zar S. Hak cipta terpelihara.</span><span><button type="button" onclick="legalOpen('privasi')">Dasar Privasi</button>&nbsp;&nbsp;<button type="button" onclick="legalOpen('terma')">Terma dan Syarat</button></span></div></footer>
 <div id="busy" class="hidden" role="status"><div class="spin"></div><div id="busyMsg"></div></div>
 <div id="toast" role="status"></div>
 
@@ -688,6 +694,21 @@ function liveStart(){
   }, 30000);
 }
 document.addEventListener('visibilitychange', function(){ if (!document.hidden && $('lv_a')) liveNow(false); });
+
+var LEGAL = {
+  privasi: { t: 'Dasar Privasi', h: "<h4>Ringkasan</h4><p>Sijilkan berjalan sepenuhnya dalam akaun Google pengguna (hos program). Pembangun tidak mempunyai pelayan, tidak melihat dan tidak menyimpan data program atau peserta anda.</p><h4>Data yang dikumpulkan</h4><p>Melalui borang kehadiran, nama penuh dan emel peserta dikumpulkan, serta soalan tambahan yang ditetapkan oleh hos (contoh: jawatan / gred dan tempat bertugas). Masa borang diisi turut direkodkan oleh Google Forms. Sijilkan juga menyimpan log penghantaran sijil: nama, emel, nombor sijil, status dan pautan PDF.</p><h4>Di mana data disimpan</h4><p>Dalam Google Drive hos: jawapan borang (Google Sheets), fail log, templat dan PDF sijil, serta PDF senarai kehadiran. Tetapan program disimpan dalam Script Properties projek Apps Script hos. Semua data tertakluk kepada terma dan dasar privasi Google.</p><h4>Cara data digunakan</h4><p>Hanya untuk merekod kehadiran, menghantar e-sijil kepada peserta dan menjana senarai kehadiran. Sijil dihantar melalui Gmail hos (kuota Google). Data tidak dijual atau dihantar kepada pihak lain oleh Sijilkan.</p><h4>Perkhidmatan pihak ketiga</h4><p>Halaman memuatkan fon daripada Google Fonts dan pustaka kod QR daripada cdnjs. Pelayar anda akan berhubung dengan pelayan mereka semasa memuatkan halaman (termasuk alamat IP anda).</p><h4>Tanggungjawab hos</h4><p>Hos ialah pihak yang mengumpul dan mengawal data peserta. Hos bertanggungjawab memaklumkan peserta tentang penggunaan data, mengumpul hanya maklumat yang perlu, melindungi akses ke akaun dan Drive, serta mematuhi undang-undang dan dasar organisasi yang terpakai (termasuk Akta Perlindungan Data Peribadi 2010 jika berkenaan).</p><h4>Simpanan dan pemadaman</h4><p>Data kekal dalam Drive hos sehingga dipadam. Butang Padam program memindahkan folder program ke Tong Sampah Drive (boleh dipulihkan dalam 30 hari) dan membuang rekod lognya. Jawapan dalam Google Form dan sijil yang telah diemel kepada peserta tidak ditarik balik secara automatik.</p><h4>Hak peserta</h4><p>Peserta yang mahu data mereka dilihat, dibetulkan atau dipadam boleh menghubungi hos program yang menganjurkan program berkenaan.</p>" },
+  terma: { t: 'Terma dan Syarat', h: "<h4>Penerimaan</h4><p>Dengan menggunakan Sijilkan, anda bersetuju dengan terma ini. Jika tidak bersetuju, sila jangan gunakannya.</p><h4>Perkhidmatan</h4><p>Sijilkan ialah alat percuma untuk mengurus program: pautan sesi, borang kehadiran dengan kod QR dan penghantaran e-sijil automatik. Ia berjalan sebagai Google Apps Script dalam akaun Google anda sendiri.</p><h4>Tanggungjawab pengguna</h4><p>Anda bertanggungjawab ke atas program, kandungan templat sijil, soalan borang, ketepatan maklumat sijil dan penggunaan data peserta. Anda hendaklah menggunakan alat ini secara sah dan mematuhi terma Google, polisi organisasi anda serta undang-undang yang terpakai. Jangan menggunakannya untuk menghantar emel spam atau kandungan yang menyalahi undang-undang.</p><h4>Had dan kebergantungan</h4><p>Sijilkan bergantung pada perkhidmatan Google (Forms, Drive, Slides, Calendar, Gmail). Had kuota emel dan masa pelaksanaan ditetapkan oleh Google dan boleh berubah. Perubahan atau gangguan pada perkhidmatan Google boleh menjejaskan fungsi Sijilkan.</p><h4>Tiada jaminan</h4><p>Sijilkan disediakan sebagaimana adanya, tanpa sebarang jaminan, termasuk jaminan ketepatan, kesesuaian untuk tujuan tertentu atau tiada gangguan. Sila semak sijil dan senarai kehadiran sebelum digunakan atau diserahkan kepada pihak lain, termasuk untuk tujuan pengiktirafan mata CPD.</p><h4>Had liabiliti</h4><p>Setakat yang dibenarkan oleh undang-undang, pembangun tidak bertanggungjawab ke atas sebarang kerugian atau kerosakan, termasuk kehilangan data, sijil tidak sampai, atau salah hantar, yang timbul daripada penggunaan Sijilkan.</p><h4>Hak cipta</h4><p>© 2026 Zar S. Hak cipta terpelihara. Kod dan reka bentuk Sijilkan adalah milik pembangun. Templat dan kandungan yang anda muat naik kekal milik anda atau pemilik asalnya; anda perlu memastikan anda berhak menggunakannya.</p><h4>Pindaan</h4><p>Terma dan dasar ini boleh dikemas kini. Versi terkini dicatat dalam CHANGELOG.md dalam repositori projek.</p>" }
+};
+function legalOpen(k){
+  drvClose();
+  var L = LEGAL[k]; if (!L) return;
+  var bg = document.createElement('div'); bg.className = 'dlg-bg'; bg.id = 'drv';
+  bg.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-label="' + L.t + '">' +
+    '<div class="dlg-h"><h3>' + L.t + '</h3><button class="icon-btn" onclick="drvClose()" aria-label="Tutup">' + ic('x', 18) + '</button></div>' +
+    '<div class="dlg-list legal">' + L.h + '</div><div class="dlg-f">Kemas kini terakhir: 9 Disember 2026. Maklumat ini bukan nasihat undang-undang.</div></div>';
+  bg.addEventListener('mousedown', function(e){ if (e.target === bg) drvClose(); });
+  document.body.appendChild(bg); document.addEventListener('keydown', drvKey);
+}
 
 /* ---------- layar Drive ---------- */
 var DV = { id: '', data: null };

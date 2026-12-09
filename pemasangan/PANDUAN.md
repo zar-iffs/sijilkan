@@ -74,7 +74,7 @@ Biarkan folder itu terbuka. Anda akan menyalin kandungan tiga fail ini pada baha
 
 ## Kemas kini kepada versi baharu
 
-Salinan anda tidak dikemas kini sendiri. Bila ada versi baharu:
+Salinan anda tidak dikemas kini sendiri. Versi anda dipaparkan di bahagian bawah halaman Sijilkan (contoh: "Sijilkan versi 1.0.0"). Bandingkan dengan versi terkini dalam fail `CHANGELOG.md`. Jika nombor anda lebih rendah, ikut langkah ini:
 
 1. Muat turun ZIP terkini (Bahagian A).
 2. Dalam editor Apps Script, tampal kandungan `Code.gs` dan `Index.html` yang baharu menggantikan yang lama. Jika `appsscript.json` turut berubah, ganti juga.
