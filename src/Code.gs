@@ -215,17 +215,13 @@ function apiAttendancePdf(id) {
     'table.list{border-collapse:collapse;width:100%;table-layout:fixed}' +
     'table.list th,table.list td{border:1px solid #000;padding:5px 6px;text-align:left;vertical-align:top;font-size:9.5pt;word-wrap:break-word}' +
     'table.list th{background:#e6e6e6;font-weight:bold}td.n,th.n{text-align:center}' +
-    'table.sign{width:100%;border-collapse:collapse;margin-top:34px;page-break-inside:avoid}' +
-    'table.sign td{width:50%;vertical-align:top;font-size:10pt;padding:0 6px;border:0}' +
-    '.line{border-bottom:1px solid #000;height:46px;margin:0 30px 4px 0}.foot{margin-top:18px;font-size:8pt;color:#555}' +
+    '.foot{margin-top:18px;font-size:8pt;color:#555}' +
     '</style></head><body>' +
     '<h1>SENARAI KEHADIRAN</h1><p class="sub">&nbsp;</p>' +
     '<table class="info">' + info.map(r => '<tr><td class="k">' + e(r[0]) + '</td><td class="c">:</td><td>' + e(r[1]) + '</td></tr>').join('') + '</table>' +
     '<table class="list"><tr>' + heads.map((h, i) => '<th' + (i === 0 ? ' class="n"' : '') + ' style="width:' + widths[i] + '%">' + e(h) + '</th>').join('') + '</tr>' +
     rows.map((r, i) => '<tr><td class="n">' + (i + 1) + '</td>' + r.map(c => '<td>' + e(c) + '</td>').join('') + '</tr>').join('') +
     '</table>' +
-    '<table class="sign"><tr><td><div class="line"></div>Disediakan oleh:<br>Nama / Jawatan:<br>Tarikh:</td>' +
-    '<td><div class="line"></div>Disahkan oleh:<br>Nama / Jawatan:<br>Tarikh:</td></tr></table>' +
     '<p class="foot">Dijana daripada rekod borang kehadiran pada ' + e(now) + '.</p></body></html>';
 
   const pdf = HtmlService.createHtmlOutput(html).getBlob().getAs('application/pdf')
