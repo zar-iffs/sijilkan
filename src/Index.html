@@ -115,6 +115,24 @@ details.plain{margin-top:14px}
 details.plain summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(--teal2)}
 
 /* ---- pautan, tag ---- */
+
+.dlg-bg{position:fixed;inset:0;background:rgba(10,30,32,.55);z-index:60;display:flex;align-items:center;justify-content:center;padding:16px}
+.dlg{background:#fff;border-radius:16px;width:100%;max-width:640px;max-height:min(80vh,640px);display:flex;flex-direction:column;box-shadow:0 20px 60px rgba(8,30,32,.35);overflow:hidden}
+.dlg-h{display:flex;align-items:center;gap:10px;padding:14px 18px;border-bottom:1px solid var(--line)}
+.dlg-h h3{margin:0;font:600 18px var(--serif);flex:1}
+.dlg-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:10px 18px;border-bottom:1px solid var(--line);background:var(--paper);font-size:13px}
+.dlg-bar button.crumb{border:0;background:none;color:var(--teal2);font:600 13px var(--sans);cursor:pointer;padding:3px 4px;border-radius:6px}
+.dlg-bar button.crumb:hover{background:var(--tealsoft)}
+.dlg-bar .sep{color:var(--mute)}
+.dlg-bar .sp{flex:1}
+.dlg-list{overflow:auto;padding:6px 8px;flex:1;min-height:180px}
+.dlg-row{display:flex;align-items:center;gap:11px;width:100%;border:0;background:none;text-align:left;padding:9px 10px;border-radius:9px;font:500 14px var(--sans);color:var(--ink);cursor:pointer}
+.dlg-row:hover,.dlg-row:focus-visible{background:var(--tealsoft);outline:none}
+.dlg-row .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.dlg-row .md{font-size:12px;color:var(--mute);white-space:nowrap}
+.dlg-row .ik{color:var(--teal2);display:inline-flex}
+.dlg-empty{padding:28px 16px;text-align:center;color:var(--mute);font-size:14px}
+.dlg-f{padding:10px 18px;border-top:1px solid var(--line);font-size:12.5px;color:var(--mute)}
 .lb{display:flex;align-items:center;gap:8px;background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:5px 5px 5px 12px;margin-top:10px}
 .lb a{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
 .lb a:hover{text-decoration:underline}
@@ -242,6 +260,7 @@ var S = { me: '', events: [], cur: null, d: null, qr: '' };
 
 /* ---------- ikon & pembantu ---------- */
 var IC = {
+  x: '<line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/>',
   file: '<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="16" y2="17"/>',
   calendar: '<rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/>',
   clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
@@ -429,7 +448,11 @@ function tagGuide(d){
 }
 
 function tplPick(){
-  return '<div class="two">' +
+  var def = S.tplDef;
+  return '<div class="opt" style="margin-bottom:14px"><h3>Pilih daripada Google Drive</h3><div class="row">' +
+    '<button class="btn" onclick="drvOpen()">' + ic('folder', 16) + 'Layari Drive</button>' +
+    '<span class="hint" style="margin:0">' + (def ? 'Folder lalai: <b>' + esc(def.name) + '</b>' : 'Boleh tetapkan satu folder sebagai lalai.') + '</span></div></div>' +
+    '<div class="two">' +
     '<div class="opt"><h3>Tampal pautan Google Slides</h3><div class="row"><input id="tpl_url" aria-label="Pautan Google Slides" placeholder="https://docs.google.com/presentation/d/…" style="flex:1;min-width:180px"><button class="btn" onclick="tplUrl()">Guna</button></div></div>' +
     '<div class="opt"><h3>Muat naik fail</h3><div class="row"><input id="tpl_file" aria-label="Fail templat" type="file" accept=".pptx,.ppt,.png,.jpg,.jpeg" style="flex:1;min-width:180px"><button class="btn" onclick="tplUpload()">' + ic('upload', 16) + 'Muat naik</button></div>' +
     '<p class="hint" style="margin-top:8px">.pptx, .png atau .jpg. Dari Canva: Kongsi, Muat turun, pilih PPTX atau PNG.</p></div></div>' +
@@ -454,7 +477,7 @@ function setBlock(label, icon, inner, open){
 }
 
 function show(d){
-  S.d = d; S.cur = d.ev.id; setQuota(d.quota);
+  S.d = d; S.cur = d.ev.id; S.tplDef = d.tplFolder || null; setQuota(d.quota);
   var ev = d.ev, L = d.links;
   var s2 = !!ev.templateId, s3 = !!ev.meetUrl, s4 = !!ev.formId, s5 = d.autoActive;
   var st = [true, s2, s3, s4, s5], doneN = st.filter(Boolean).length;
@@ -578,32 +601,118 @@ function show(d){
   /* peserta */
   var c = d.counts;
   h += '\u00016\u0001';
-  h += '<section class="panel" id="p6"><div class="ph"><span class="m plain">' + ic('users', 18) + '</span><h2>Peserta dan sijil</h2></div><div class="pb">' +
-    '<div class="stats"><div><b>' + d.responses + '</b><span>Mengisi borang</span></div><div><b class="okc">' + c.DIHANTAR + '</b><span>Sijil dihantar</span></div>' +
-    '<div><b' + (c.GAGAL ? ' class="bad"' : '') + '>' + c.GAGAL + '</b><span>Gagal</span></div><div><b>' + (c.DUPLIKAT || 0) + '</b><span>Isian berulang</span></div></div>' +
-    (d.responses ? '<div class="row"><button class="btn sec" onclick="attPdf()">' + ic('file', 16) + 'Muat turun senarai kehadiran (PDF)</button></div><div id="att_out"></div>' : '') +
+  h += '<section class="panel" id="p6"><div class="ph"><span class="m plain">' + ic('users', 18) + '</span><h2>Peserta dan sijil</h2>' +
+    '<span class="hint" id="lv_t" style="margin:0 8px 0 auto"></span>' +
+    '<button class="btn sec sm" id="lv_b" onclick="liveNow(true)" aria-label="Kemas kini senarai">' + ic('refresh', 15) + 'Kemas kini</button></div><div class="pb">' +
+    '<div id="lv_a">' + liveTop(d) + '</div>' +
+    '<div id="att_out"></div>' +
     (s4 && s2 ? '<div class="row"><button class="btn sec" onclick="pending()">' + ic('refresh', 16) + 'Hantar kepada yang belum dapat atau gagal</button></div>' : '') +
     '<details class="plain"><summary>Hantar sijil secara manual (peserta terlepas borang)</summary><div class="grid" style="margin-top:4px">' +
     '<div><label for="m_nama">Nama penuh</label><input id="m_nama"></div><div><label for="m_emel">Emel</label><input id="m_emel" type="email"></div></div>' +
-    '<div class="row" style="margin-top:12px"><button class="btn" onclick="manual()">' + ic('send', 16) + 'Hantar sijil</button></div></details>';
-  if (d.logs.length) {
-    h += '<div class="tbl"><table><tr><th>Masa</th><th>Nama</th><th>Emel</th><th>No. sijil</th><th>Status</th></tr>' +
-      d.logs.map(function(l){
-        return '<tr><td>' + esc(String(l.masa).slice(5, 16)) + '</td><td>' + esc(l.nama) + '</td><td>' + esc(l.emel) + '</td><td>' +
-          (l.pdfUrl ? '<a href="' + esc(l.pdfUrl) + '">' + esc(l.noSijil) + '</a>' : esc(l.noSijil)) + '</td><td>' + tag(l.status) +
-          (l.catatan ? '<div class="hint" style="margin:3px 0 0">' + esc(l.catatan) + '</div>' : '') + '</td></tr>';
-      }).join('') + '</table></div>';
-  } else {
-    h += '<p class="hint">Belum ada peserta. Senarai akan muncul di sini apabila peserta mula mengisi borang.</p>';
-  }
-  h += '</div></section>';
+    '<div class="row" style="margin-top:12px"><button class="btn" onclick="manual()">' + ic('send', 16) + 'Hantar sijil</button></div></details>' +
+    '<div id="lv_l">' + liveLog(d) + '</div></div></section>';
 
   var parts = h.split('\u0001'), pm = {};
   for (var q = 1; q < parts.length; q += 2) pm[parts[q]] = parts[q + 1];
   h = parts[0] + ['1', '3', '4', '2', '5', '6'].map(function(k){ return pm[k] || ''; }).join('');
   $('app').innerHTML = '<div class="layout">' + rail + '<div class="panels">' + h + '</div></div>';
   if (s4) drawQr(ev.formShortUrl || ev.formUrl, ev.tajuk);
+  liveStamp(true); liveStart();
   window.scrollTo(0, 0);
+}
+
+
+
+/* ---------- senarai peserta: kemas kini automatik ---------- */
+function liveTop(d){
+  var c = d.counts;
+  return '<div class="stats"><div><b>' + d.responses + '</b><span>Mengisi borang</span></div><div><b class="okc">' + c.DIHANTAR + '</b><span>Sijil dihantar</span></div>' +
+    '<div><b' + (c.GAGAL ? ' class="bad"' : '') + '>' + c.GAGAL + '</b><span>Gagal</span></div><div><b>' + (c.DUPLIKAT || 0) + '</b><span>Isian berulang</span></div></div>' +
+    (d.responses ? '<div class="row"><button class="btn sec" onclick="attPdf()">' + ic('file', 16) + 'Muat turun senarai kehadiran (PDF)</button></div>' : '');
+}
+function liveLog(d){
+  if (!d.logs.length) return '<p class="hint">Belum ada peserta. Senarai akan muncul di sini apabila peserta mula mengisi borang.</p>';
+  return '<div class="tbl"><table><tr><th>Masa</th><th>Nama</th><th>Emel</th><th>No. sijil</th><th>Status</th></tr>' +
+    d.logs.map(function(l){
+      return '<tr><td>' + esc(String(l.masa).slice(5, 16)) + '</td><td>' + esc(l.nama) + '</td><td>' + esc(l.emel) + '</td><td>' +
+        (l.pdfUrl ? '<a href="' + esc(l.pdfUrl) + '">' + esc(l.noSijil) + '</a>' : esc(l.noSijil)) + '</td><td>' + tag(l.status) +
+        (l.catatan ? '<div class="hint" style="margin:3px 0 0">' + esc(l.catatan) + '</div>' : '') + '</td></tr>';
+    }).join('') + '</table></div>';
+}
+var LIVE = { timer: null, busy: false };
+function liveStamp(ok){
+  var t = $('lv_t'); if (!t) return;
+  var n = new Date(), hh = ('0' + n.getHours()).slice(-2) + ':' + ('0' + n.getMinutes()).slice(-2);
+  t.textContent = ok ? 'Dikemas kini ' + hh : 'Tidak dapat mengemas kini. Cuba butang.';
+  t.style.color = ok ? '' : 'var(--bad)';
+}
+function liveNow(manual){
+  if (LIVE.busy || !$('lv_a') || !S.cur) return;
+  LIVE.busy = true;
+  var b = $('lv_b'); if (manual && b) b.disabled = true;
+  var id = S.cur;
+  run('apiGetEvent', id).then(function(d){
+    if (id !== S.cur || !$('lv_a')) return;
+    S.d = d; setQuota(d.quota);
+    $('lv_a').innerHTML = liveTop(d); $('lv_l').innerHTML = liveLog(d);
+    liveStamp(true); if (manual) toast('Senarai dikemas kini');
+  }, function(e){ liveStamp(false); if (manual) toast((e && e.message) || 'Gagal mengemas kini', true); })
+  .then(function(){ LIVE.busy = false; var b2 = $('lv_b'); if (b2) b2.disabled = false; });
+}
+function liveStart(){
+  if (LIVE.timer) clearInterval(LIVE.timer);
+  LIVE.timer = setInterval(function(){
+    if (!$('lv_a')) { clearInterval(LIVE.timer); LIVE.timer = null; return; }
+    if (document.hidden || !$('busy').classList.contains('hidden')) return;
+    liveNow(false);
+  }, 30000);
+}
+document.addEventListener('visibilitychange', function(){ if (!document.hidden && $('lv_a')) liveNow(false); });
+
+/* ---------- layar Drive ---------- */
+var DV = { id: '', data: null };
+function drvClose(){ var e = $('drv'); if (e) e.remove(); document.removeEventListener('keydown', drvKey); }
+function drvKey(e){ if (e.key === 'Escape') drvClose(); }
+function drvOpen(){
+  drvClose();
+  var bg = document.createElement('div'); bg.className = 'dlg-bg'; bg.id = 'drv';
+  bg.innerHTML = '<div class="dlg" role="dialog" aria-modal="true" aria-label="Pilih templat daripada Drive">' +
+    '<div class="dlg-h"><h3>Pilih templat sijil</h3><button class="icon-btn" onclick="drvClose()" aria-label="Tutup">' + ic('x', 18) + '</button></div>' +
+    '<div class="dlg-bar" id="drv_bar"></div><div class="dlg-list" id="drv_list"><div class="dlg-empty">Memuatkan…</div></div>' +
+    '<div class="dlg-f">Fail Google Slides dan PowerPoint (.pptx) sahaja dipaparkan.</div></div>';
+  bg.addEventListener('mousedown', function(e){ if (e.target === bg) drvClose(); });
+  document.body.appendChild(bg); document.addEventListener('keydown', drvKey);
+  drvGo('');
+}
+function drvGo(id){
+  $('drv_list').innerHTML = '<div class="dlg-empty">Memuatkan…</div>';
+  run('apiBrowse', id).then(function(r){ DV.data = r; S.tplDef = r.def; drvDraw(); },
+    function(e){ $('drv_list').innerHTML = '<div class="dlg-empty bad">' + esc((e && e.message) || 'Tidak dapat membuka folder.') + '</div>'; });
+}
+function drvDraw(){
+  var r = DV.data, bar = '', isDef = r.def && r.def.id === r.id, real = r.id !== 'root' && r.id !== 'shared';
+  bar += '<button class="crumb" onclick="drvGo(\'root\')">Drive saya</button><span class="sep">/</span><button class="crumb" onclick="drvGo(\'shared\')">Dikongsi dengan saya</button>';
+  r.path.forEach(function(p){ bar += '<span class="sep">/</span><button class="crumb" onclick="drvGo(\'' + esc(p.id) + '\')">' + esc(p.name) + '</button>'; });
+  bar += '<span class="sp"></span>';
+  if (real) bar += isDef ? '<button class="btn sec sm" onclick="drvDef(\'\')">' + ic('check', 14) + 'Folder lalai (batalkan)</button>'
+                         : '<button class="btn sec sm" onclick="drvDef(\'' + esc(r.id) + '\')">' + ic('folder', 14) + 'Jadikan folder lalai</button>';
+  $('drv_bar').innerHTML = bar;
+  var list = r.items.map(function(it){
+    return it.type === 'folder'
+      ? '<button class="dlg-row" onclick="drvGo(\'' + esc(it.id) + '\')"><span class="ik">' + ic('folder', 18) + '</span><span class="nm">' + esc(it.name) + '</span></button>'
+      : '<button class="dlg-row" onclick="drvPick(\'' + esc(it.id) + '\')"><span class="ik">' + ic('file', 18) + '</span><span class="nm">' + esc(it.name) + '</span><span class="md">' + esc(it.kind) + ' · ' + esc(it.tarikh) + '</span></button>';
+  }).join('');
+  $('drv_list').innerHTML = list || '<div class="dlg-empty">Tiada folder atau templat di sini.</div>';
+}
+function drvDef(id){
+  run('apiSetTplFolder', id).then(function(info){
+    S.tplDef = info; DV.data.def = info; drvDraw();
+    toast(info ? 'Folder lalai ditetapkan: ' + info.name : 'Folder lalai dibatalkan');
+  }, function(e){ toast((e && e.message) || String(e), true); });
+}
+function drvPick(fid){
+  drvClose();
+  call('Menyalin templat…', 'apiTemplateFromUrl', S.cur, fid).then(function(d){ show(d); toast('Templat sedia. Cuba Pratonton.'); });
 }
 
 /* ---------- tindakan ---------- */
@@ -623,7 +732,7 @@ function preview(send){
       return '<span class="stat-pill ' + (x.ok ? 'ok' : 'bad') + '">' + esc(x.raw) + '</span>'; }).join('')
       : '<span class="bad">Tiada tag ditemui. Tambah &lt;&lt;NAMA PENUH&gt;&gt; dalam templat.</span>';
     var bad = p.placeholders.some(function(x){ return !x.ok; });
-    $('pv_out').innerHTML = '<div class="note ' + (bad ? '' : 'ok') + '">' + linkBox(p.url, 'Buka PDF pratonton') +
+    $('pv_out').innerHTML = '<div class="note ' + (bad ? '' : 'ok') + '">' + '<a href="' + esc(p.url) + '" target="_blank" rel="noopener"><b>Buka PDF pratonton</b></a>' +
       '<div style="margin-top:10px">Tag dalam templat:</div><div class="tagres">' + ph + '</div>' +
       (bad ? '<div style="margin-top:8px">Tag berwarna merah tidak sepadan dengan mana-mana medan. Semak ejaannya.</div>' : '') +
       (p.sentTo ? '<div style="margin-top:8px">Contoh dihantar ke ' + esc(p.sentTo) + '.</div>' : '') + '</div>';

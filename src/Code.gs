@@ -137,6 +137,7 @@ function apiGetEvent(id) {
       masa: l.masa, nama: l.nama, emel: l.emel, noSijil: l.noSijil, status: l.status, pdfUrl: l.pdfUrl, catatan: l.catatan
     })),
     quota: MailApp.getRemainingDailyQuota(),
+    tplFolder: tplFolderInfo_(),
     extras: extraFields_(ev).map(f => f.title)
   };
 }
@@ -223,6 +224,62 @@ function apiTemplateFromUrl(id, url) {
   }
   replaceTemplate_(ev, newId);
   return apiGetEvent(id);
+}
+
+/* ---------- Layar Drive untuk pilih templat ---------- */
+
+const PPTX_MIME = 'application/vnd.openxmlformats-officedocument.presentationml.presentation';
+const FOLDER_MIME = 'application/vnd.google-apps.folder';
+
+function tplFolderInfo_() {
+  const id = props_().getProperty('TPL_FOLDER');
+  if (!id) return null;
+  try { return { id: id, name: DriveApp.getFolderById(id).getName() }; }
+  catch (e) { props_().deleteProperty('TPL_FOLDER'); return null; }
+}
+
+/** Senarai folder + fail Slides/PowerPoint dalam satu folder. id: '' (lalai), 'root' atau 'shared'. */
+function apiBrowse(id) {
+  const def = tplFolderInfo_();
+  id = String(id || '').trim() || (def ? def.id : 'root');
+  const q = id === 'shared'
+    ? 'sharedWithMe = true and trashed = false'
+    : "'" + id.replace(/'/g, '') + "' in parents and trashed = false";
+  const res = Drive.Files.list({
+    q: q + " and (mimeType = '" + FOLDER_MIME + "' or mimeType = '" + SLIDES_MIME + "' or mimeType = '" + PPTX_MIME + "')",
+    fields: 'files(id,name,mimeType,modifiedTime)',
+    orderBy: 'folder,name_natural',
+    pageSize: 200,
+    supportsAllDrives: true,
+    includeItemsFromAllDrives: true
+  });
+  const items = (res.files || []).map(f => ({
+    id: f.id, name: f.name,
+    type: f.mimeType === FOLDER_MIME ? 'folder' : 'file',
+    kind: f.mimeType === SLIDES_MIME ? 'Slides' : f.mimeType === PPTX_MIME ? 'PowerPoint' : '',
+    tarikh: f.modifiedTime ? Utilities.formatDate(new Date(f.modifiedTime), TZ, 'd/M/yyyy') : ''
+  }));
+  const path = [];
+  let name = id === 'root' ? 'Drive saya' : id === 'shared' ? 'Dikongsi dengan saya' : '';
+  if (id !== 'root' && id !== 'shared') {
+    let cur = id;
+    for (let i = 0; i < 8 && cur; i++) {
+      let f;
+      try { f = Drive.Files.get(cur, { fields: 'id,name,parents', supportsAllDrives: true }); } catch (e) { break; }
+      path.unshift({ id: f.id, name: f.name });
+      cur = f.parents && f.parents[0];
+    }
+    name = path.length ? path[path.length - 1].name : '';
+  }
+  return { id: id, name: name, path: path, items: items, def: def };
+}
+
+function apiSetTplFolder(id) {
+  id = String(id || '').trim();
+  if (!id || id === 'root' || id === 'shared') { props_().deleteProperty('TPL_FOLDER'); return null; }
+  DriveApp.getFolderById(id); // pastikan folder boleh dicapai
+  props_().setProperty('TPL_FOLDER', id);
+  return tplFolderInfo_();
 }
 
 function apiUploadTemplate(id, fileName, b64) {
