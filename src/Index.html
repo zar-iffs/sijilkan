@@ -97,6 +97,7 @@ main.wrap{padding-top:24px;padding-bottom:64px}
 label{display:block;font-size:13px;font-weight:600;margin:14px 0 6px}
 label.cb{display:flex;gap:9px;align-items:center;font-weight:500;margin-top:14px}
 input,select,textarea{font:inherit;color:var(--ink);width:100%;padding:10px 12px;border:1px solid var(--line2);border-radius:9px;background:#fff}
+label.ck{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;margin:0;cursor:pointer}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--teal2);padding:0}
 input[type=file]{padding:8px;background:var(--paper)}
 input:focus,textarea:focus,select:focus{border-color:var(--teal2);outline:2px solid rgba(199,154,59,.5);outline-offset:0}
@@ -155,8 +156,9 @@ details.plain summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(
 .finder .t{font-size:13px;font-weight:600;margin-right:4px}
 .rec{background:var(--gold);color:var(--ink);font-size:11px;font-weight:700;border-radius:99px;padding:2px 8px;margin-left:2px}
 .inset{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:18px}
-.inset h3{font:600 14px var(--sans);margin:0 0 4px;display:flex;align-items:center;gap:8px}
+.inset h3{font:600 14px var(--sans);margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .inset textarea{background:#fff;min-height:150px;margin-top:8px}
+#heb{min-height:400px}
 .note{border-radius:10px;padding:11px 13px;font-size:13.5px;margin-top:12px;background:var(--warnbg);color:#5C3C00}
 .note.ok{background:var(--okbg);color:#14532D}
 .tagres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -487,12 +489,65 @@ function meetPick(){
   return '<div class="row" style="margin-top:0"><button class="btn" onclick="mkMeet()">' + ic('video', 16) + 'Jana Google Meet</button><span class="hint" style="margin:0">atau</span>' +
     '<input id="meet_url" aria-label="Pautan sesi" placeholder="Tampal pautan Meet (akaun MOH), Teams atau Webex" style="flex:1;min-width:200px"><button class="btn sec" onclick="setMeet()">Simpan</button></div>';
 }
+var HARI = ['Ahad', 'Isnin', 'Selasa', 'Rabu', 'Khamis', 'Jumaat', 'Sabtu'];
 function hebahan(d){
-  var ev = d.ev, t = '*' + ev.tajuk + '*\n' + d.view.tarikh + '\n' + d.view.masa + '\n' + (d.view.tempat ? d.view.tempat + '\n' : '');
-  if (ev.meetUrl) t += '\nSertai sesi:\n' + ev.meetUrl + '\n';
-  if (ev.formId) t += '\nBorang kehadiran (isi untuk menerima e-sijil):\n' + (ev.formShortUrl || ev.formUrl) + '\n';
-  if (ev.mata) t += '\n' + ev.mata + ' mata CPD\n';
-  return t;
+  var H = S.heb || (S.heb = { jenis: 'hebah', gaya: 'rasmi', hadir: true });
+  var ev = d.ev, mod = MODS[ev.mod] ? ev.mod : 'fizikal', mesra = H.gaya === 'mesra';
+  var dt = new Date(ev.tarikh + 'T00:00:00');
+  var tarikh = (isNaN(dt) ? '' : HARI[dt.getDay()] + ', ') + d.view.tarikh;
+  var masa = String(d.view.masa || '').replace('\u2013', ' hingga ');
+  var tempat = d.view.tempat, lbl = MODS[mod][0];
+  var link = (mod !== 'fizikal' && ev.meetUrl) ? ev.meetUrl : '';
+  var form = (H.hadir && ev.formId) ? (ev.formShortUrl || ev.formUrl) : '';
+  var salam = 'Assalamualaikum dan salam sejahtera' + (mesra ? ' \uD83D\uDC4B' : '.');
+  var tajuk = (mesra ? '\uD83D\uDCE3 ' : '') + '*' + ev.tajuk + '*';
+  var tutup = mesra ? 'Terima kasih \uD83D\uDE4F' : 'Terima kasih.';
+  function butir(){
+    var r = [];
+    if (mesra) {
+      r.push('\uD83D\uDCC5 ' + tarikh); r.push('\uD83D\uDD52 ' + masa);
+      if (tempat) r.push((mod === 'fizikal' ? '\uD83D\uDCCD ' : '\uD83D\uDCBB ') + tempat);
+      if (ev.mata) r.push('\uD83C\uDFC5 ' + ev.mata + ' mata CPD');
+    } else {
+      r.push('Tarikh: ' + tarikh); r.push('Masa: ' + masa);
+      if (tempat) r.push(lbl + ': ' + tempat);
+      if (ev.mata) r.push('Mata CPD: ' + ev.mata);
+    }
+    return r.join('\n');
+  }
+  function blokLink(){ return link ? (mesra ? '\uD83D\uDD17 Sertai sesi:\n' : 'Pautan sesi:\n') + link : ''; }
+  function blokHadir(ayat){
+    return form ? (mesra ? '\u2705 ' : '') + (mesra ? 'Isi kehadiran (e-sijil dihantar ke emel):' : 'Kehadiran dan e-sijil:\n' + ayat) + '\n' + form : '';
+  }
+  var ayatHadir = 'Isi borang kehadiran di pautan berikut. E-sijil akan dihantar ke emel anda.';
+  var awal = mod === 'fizikal' ? 'Sila hadir 10 minit lebih awal.' : 'Sila sertai 10 minit lebih awal.';
+  var b = [];
+  if (H.jenis === 'ingat') {
+    b = [salam, 'Peringatan kepada semua peserta.', tajuk, butir(), blokLink(), blokHadir(ayatHadir), awal, tutup];
+  } else if (H.jenis === 'lepas') {
+    b = [salam, 'Terima kasih kepada semua yang telah menghadiri:', tajuk,
+      form ? 'Jika anda belum mengisi kehadiran, sila isi di pautan berikut. E-sijil akan dihantar ke emel anda sebaik sahaja borang diisi.\n' + form
+           : 'E-sijil akan dihantar ke emel peserta yang telah mengisi borang kehadiran.',
+      'Sila semak folder spam jika e-sijil belum diterima.', tutup];
+  } else {
+    b = [salam, tajuk, butir(), blokLink(), blokHadir(ayatHadir), tutup];
+  }
+  return b.filter(function(x){ return x; }).join('\n\n') + '\n';
+}
+function hebUi(d){
+  var H = S.heb || (S.heb = { jenis: 'hebah', gaya: 'rasmi', hadir: true });
+  var tabs = [['hebah', 'Hebahan'], ['ingat', 'Peringatan'], ['lepas', 'Selepas program']].map(function(t){
+    return '<button type="button" class="btn sm' + (H.jenis === t[0] ? '' : ' sec') + '" aria-pressed="' + (H.jenis === t[0]) + '" onclick="hebSet(\'jenis\',\'' + t[0] + '\')">' + t[1] + '</button>'; }).join('');
+  return '<div class="row" style="margin:0 0 10px;gap:6px">' + tabs + '</div>' +
+    '<div class="row" style="margin:0 0 10px;gap:16px;align-items:center">' +
+    '<label class="ck">Gaya <select id="heb_g" onchange="hebSet(\'gaya\', this.value)" style="width:auto;margin-left:6px"><option value="rasmi"' + (H.gaya === 'rasmi' ? ' selected' : '') + '>Rasmi</option><option value="mesra"' + (H.gaya === 'mesra' ? ' selected' : '') + '>Mesra (dengan emoji)</option></select></label>' +
+    '<label class="ck"><input type="checkbox" id="heb_h"' + (H.hadir ? ' checked' : '') + ' onchange="hebSet(\'hadir\', this.checked)">Sertakan pautan kehadiran</label></div>';
+}
+function hebSet(k, v){
+  S.heb = S.heb || { jenis: 'hebah', gaya: 'rasmi', hadir: true };
+  S.heb[k] = v;
+  var box = $('heb_ui'); if (box) box.innerHTML = hebUi(S.d);
+  var ta = $('heb'); if (ta) ta.value = hebahan(S.d);
 }
 function setBlock(label, icon, inner, open){
   return '<details class="set"' + (open ? ' open' : '') + '><summary>' + ic(icon, 17) + label + '<span class="chev">' + ic('right', 16) + '</span></summary><div class="in">' + inner + '</div></details>';
@@ -571,9 +626,10 @@ function show(d){
   }
   if (s3 || s4) {
     h += '<div class="inset"><h3>' + ic('chat', 17) + 'Teks hebahan WhatsApp</h3>' +
+      '<div id="heb_ui">' + hebUi(d) + '</div>' +
       '<textarea id="heb" aria-label="Teks hebahan">' + esc(hebahan(d)) + '</textarea>' +
       '<div class="row" style="margin-top:10px"><button class="btn" onclick="copyText($(\'heb\').value)">' + ic('copy', 16) + 'Salin teks</button>' +
-      (s4 ? '' : '<span class="hint" style="margin:0">Pautan borang kehadiran akan ditambah selepas langkah 4.</span>') + '</div></div>';
+      (s4 ? '' : '<span class="hint" style="margin:0">Pautan borang kehadiran akan ditambah selepas borang dicipta pada langkah Kehadiran.</span>') + '</div></div>';
   }
   h += '</div></section>';
 

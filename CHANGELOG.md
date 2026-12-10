@@ -2,6 +2,13 @@
 
 Versi semasa dipaparkan di bahagian bawah halaman Sijilkan. Bandingkan dengan versi terkini di bawah. Jika nombor anda lebih rendah, kemas kini mengikut panduan dalam `pemasangan/PANDUAN.md`.
 
+## 1.1.0 (10 Disember 2026)
+
+- Teks hebahan WhatsApp dirombak: label dan nama hari, mata CPD dalam butiran, blok pautan mengikut kaedah program (bersemuka, dalam talian, hibrid).
+- Tiga jenis teks: Hebahan, Peringatan dan Selepas program.
+- Gaya Rasmi (lalai) atau Mesra dengan emoji.
+- Pilihan untuk menyertakan atau tidak pautan kehadiran.
+
 ## 1.0.1 (9 Disember 2026)
 
 - Pembetulan ejaan: "Urus setia" (sebelum ini "Urusetia") dalam emel sijil dan nama pengirim lalai.
