@@ -2,6 +2,10 @@
 
 Versi semasa dipaparkan di bahagian bawah halaman Sijilkan. Bandingkan dengan versi terkini di bawah. Jika nombor anda lebih rendah, kemas kini mengikut panduan dalam `pemasangan/PANDUAN.md`.
 
+## 1.1.2 (10 Disember 2026)
+
+- Panduan tag dalam bahagian Templat sijil kini boleh dilipat. Ditutup secara lalai dengan tag wajib sahaja kelihatan.
+
 ## 1.1.1 (10 Disember 2026)
 
 - Tab Peringatan dibuang. Hebahan kini ditutup dengan "Semua staf yang berkelapangan dijemput hadir."

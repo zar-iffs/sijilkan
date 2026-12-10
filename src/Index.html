@@ -143,7 +143,16 @@ details.plain summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(
 .lb a{flex:1;min-width:0;font-weight:600;font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;text-decoration:none}
 .lb a:hover{text-decoration:underline}
 .tg{border:1px solid var(--line);border-radius:12px;margin-top:18px;overflow:hidden}
-.tg-h{padding:12px 14px;background:var(--paper);font-size:13px;color:var(--mute)}
+.tg>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:12px 14px;flex-wrap:wrap}
+.tg>summary::-webkit-details-marker{display:none}
+.tg-t{font-size:14px;font-weight:600}
+.tg-s{display:flex;align-items:center;gap:6px}
+.tg>summary .chev{margin-left:0;transition:transform .2s}
+.tg-m{margin-left:auto;font-size:13px;color:var(--mute)}
+.tg[open] .tg-m{display:none}
+.tg[open]>summary .chev{margin-left:auto}
+.tg[open]>summary .chev{transform:rotate(90deg)}
+.tg-h{border-top:1px solid var(--line);padding:12px 14px;background:var(--paper);font-size:13px;color:var(--mute)}
 .tg-r{display:grid;grid-template-columns:136px minmax(0,1fr);gap:8px 12px;padding:11px 14px;border-top:1px solid var(--line);align-items:center}
 .tg-r dt{font-size:13px;font-weight:600;color:var(--ink)}
 .tg-r dd{margin:0;display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -468,7 +477,10 @@ function tagGuide(d){
   var rows = '<div class="tg-r"><dt>Nama peserta</dt><dd>' + chip('NAMA PENUH', 'req') + '<small>wajib</small></dd></div>' +
     '<div class="tg-r"><dt>Maklumat program</dt><dd>' + ['TAJUK', 'TARIKH', 'MASA', 'TEMPAT', 'MATA', 'NO SIJIL'].map(function(t){ return chip(t); }).join('') + '</dd></div>';
   if (d.extras.length) rows += '<div class="tg-r"><dt>Daripada borang</dt><dd>' + d.extras.map(function(x){ return chip(String(x).toUpperCase()); }).join('') + '</dd></div>';
-  return '<div class="tg"><div class="tg-h">Taip tag ini di tempat data hendak diisi dalam templat. Klik sesuatu tag untuk menyalinnya.</div>' + rows + '</div>';
+  var n = 6 + d.extras.length;
+  return '<details class="tg"><summary><span class="tg-t">Tag untuk templat</span><span class="tg-s">' + chip('NAMA PENUH', 'req') + '<small>wajib</small></span>' +
+    '<span class="tg-m">Lihat semua ' + (n + 1) + ' tag</span><span class="chev">' + ic('right', 16) + '</span></summary>' +
+    '<div class="tg-h">Taip tag ini di tempat data hendak diisi dalam templat. Klik sesuatu tag untuk menyalinnya.</div>' + rows + '</details>';
 }
 
 function tplPick(){
