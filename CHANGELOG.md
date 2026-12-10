@@ -2,6 +2,11 @@
 
 Versi semasa dipaparkan di bahagian bawah halaman Sijilkan. Bandingkan dengan versi terkini di bawah. Jika nombor anda lebih rendah, kemas kini mengikut panduan dalam `pemasangan/PANDUAN.md`.
 
+## 1.1.1 (10 Disember 2026)
+
+- Tab Peringatan dibuang. Hebahan kini ditutup dengan "Semua staf yang berkelapangan dijemput hadir."
+- Salam gaya Mesra: "Salam sejahtera semua".
+
 ## 1.1.0 (10 Disember 2026)
 
 - Teks hebahan WhatsApp dirombak: label dan nama hari, mata CPD dalam butiran, blok pautan mengikut kaedah program (bersemuka, dalam talian, hibrid).
