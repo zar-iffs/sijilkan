@@ -2,6 +2,10 @@
 
 Versi semasa dipaparkan di bahagian bawah halaman Sijilkan. Bandingkan dengan versi terkini di bawah. Jika nombor anda lebih rendah, kemas kini mengikut panduan dalam `pemasangan/PANDUAN.md`.
 
+## 1.1.3 (10 Disember 2026)
+
+- Selepas borang dicipta, bahagian "Soalan dalam borang" membaca senarai soalan terus daripada borang Google (nama, wajib atau pilihan, tag). Panduan tag dan lajur PDF senarai kehadiran turut mengikut soalan sebenar, termasuk soalan yang ditambah terus dalam Google Form.
+
 ## 1.1.2 (10 Disember 2026)
 
 - Panduan tag dalam bahagian Templat sijil kini boleh dilipat. Ditutup secara lalai dengan tag wajib sahaja kelihatan.

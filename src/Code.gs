@@ -8,7 +8,7 @@
  */
 
 const APP_NAME = 'Sijilkan';
-const VERSION = '1.1.2'; /* naikkan setiap kali ada perubahan, dan catat dalam CHANGELOG.md */
+const VERSION = '1.1.3'; /* naikkan setiap kali ada perubahan, dan catat dalam CHANGELOG.md */
 const TZ = 'Asia/Kuala_Lumpur';
 const F_NAMA = 'Nama Penuh';
 const F_EMEL = 'Emel';
@@ -111,6 +111,7 @@ function apiCreateEvent(d) {
 }
 
 function apiGetEvent(id) {
+  const formQs = formQuestions_(getEvent_(id));
   const ev = getEvent_(id);
   const logs = readRows_(logSheet_()).filter(l => l.acaraId === id);
   const counts = { DIHANTAR: 0, GAGAL: 0, PROSES: 0, DUPLIKAT: 0 };
@@ -142,7 +143,8 @@ function apiGetEvent(id) {
     })),
     quota: MailApp.getRemainingDailyQuota(),
     tplFolder: tplFolderInfo_(),
-    extras: extraFields_(ev).map(f => f.title)
+    extras: formQs.filter(q => !q.base).map(q => q.title),
+    formQs: formQs
   };
 }
 
@@ -180,7 +182,7 @@ function apiRemoveEvent(id, deleteFiles) {
 function apiAttendancePdf(id) {
   const ev = getEvent_(id);
   if (!ev.formId) throw new Error('Borang belum dicipta.');
-  const extras = extraFields_(ev).map(f => f.title);
+  const extras = formQuestions_(ev).filter(q => !q.base).map(q => q.title);
   const seen = {};
   const rows = [];
   FormApp.openById(ev.formId).getResponses().forEach(r => {
@@ -704,6 +706,32 @@ function toInput_(resp) {
     answers[norm_(ir.getItem().getTitle())] = Array.isArray(r) ? r.join(', ') : String(r);
   });
   return { responseId: resp.getId(), answers: answers };
+}
+
+/** Soalan dalam borang sebenar (jika sudah dicipta), jika tidak daripada tetapan. Nama Penuh dan Emel ditanda base. */
+function formQuestions_(ev) {
+  const base = [norm_(F_NAMA), norm_(F_EMEL)];
+  if (ev.formId) {
+    try {
+      const fn = { TEXT: 'asTextItem', PARAGRAPH_TEXT: 'asParagraphTextItem', MULTIPLE_CHOICE: 'asMultipleChoiceItem',
+        CHECKBOX: 'asCheckboxItem', LIST: 'asListItem', SCALE: 'asScaleItem', DATE: 'asDateItem', TIME: 'asTimeItem',
+        DATETIME: 'asDateTimeItem', DURATION: 'asDurationItem' };
+      const out = [];
+      FormApp.openById(ev.formId).getItems().forEach(it => {
+        const f = fn[String(it.getType())];
+        if (!f) return;
+        const title = String(it.getTitle() || '').trim();
+        if (!title) return;
+        let req = false;
+        try { req = !!it[f]().isRequired(); } catch (e) { /* abaikan */ }
+        out.push({ title: title, required: req, base: base.indexOf(norm_(title)) >= 0 });
+      });
+      return out;
+    } catch (e) { /* jatuh balik kepada tetapan */ }
+  }
+  const out = [{ title: F_NAMA, required: true, base: true }, { title: F_EMEL, required: true, base: true }];
+  extraFields_(ev).forEach(f => out.push({ title: f.title, required: f.required, base: false }));
+  return out;
 }
 
 function extraFields_(ev) {

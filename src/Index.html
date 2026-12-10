@@ -85,6 +85,7 @@ main.wrap{padding-top:24px;padding-bottom:64px}
 .ph h2{font:600 17px/1.3 var(--sans);margin:0;flex:1}
 .pb{padding:20px}
 .lead{margin:0 0 14px;color:var(--mute);font-size:14px;max-width:62ch}
+.qlist{border:1px solid var(--line);border-radius:12px;overflow:hidden}.qr2{display:grid;grid-template-columns:minmax(0,1fr) 64px 190px;gap:12px;align-items:center;padding:10px 14px;border-top:1px solid var(--line)}.qr2:first-child{border-top:0}.qr2 .tc{justify-self:start}.qn{font-weight:600;font-size:14px}.qk{font-size:12px;color:var(--mute)}
 .hint{color:var(--mute);font-size:13px;margin:10px 0 0}
 .stat-pill{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:3px 10px;border-radius:99px;background:var(--paper);color:var(--mute)}
 .stat-pill.ok{background:var(--okbg);color:var(--ok)}
@@ -241,6 +242,7 @@ tr:last-child td{border-bottom:0}
   .split{grid-template-columns:minmax(0,1fr)}
   .qr{max-width:260px}
   .tg-r{grid-template-columns:minmax(0,1fr)}
+  .qr2{grid-template-columns:minmax(0,1fr) auto}.qr2 .qk{display:none}
   .stats{grid-template-columns:repeat(2,1fr)}
   .stats div:nth-child(2){border-right:0}
   .stats div:nth-child(-n+2){border-bottom:1px solid var(--line)}
@@ -664,11 +666,24 @@ function show(d){
     h += '<p class="lead">Borang akan bertanya <b>Nama Penuh</b> dan <b>Emel</b>' + (d.extras.length ? ', serta ' + d.extras.map(esc).join(' dan ') : '') +
       '. Ubah soalan tambahan di bawah sebelum mencipta.</p><button class="btn lg" onclick="mkForm()">Cipta borang dan QR</button>';
   }
-  h += setBlock('Tetapan borang', 'sliders',
-    '<label for="e_medan">Soalan tambahan (satu baris satu soalan, tambah * jika wajib)</label>' +
-    '<textarea id="e_medan" ' + (s4 ? 'disabled' : '') + '>' + esc(ev.medanTambahan) + '</textarea>' +
-    (s4 ? '<p class="hint">Borang sudah dicipta. Ubah soalan melalui "Edit soalan". Tajuk soalan menjadi nama tag, contohnya "Jawatan / Gred" menjadi &lt;&lt;JAWATAN / GRED&gt;&gt;.</p>'
-        : '<p class="hint">Soalan Nama Penuh dan Emel sentiasa ada. Tajuk soalan menjadi nama tag dalam templat.</p><div class="row"><button class="btn" onclick="saveSet(\'borang\')">' + ic('save', 16) + 'Simpan tetapan borang</button></div>'), !s4);
+  if (s4) {
+    var qrow = function(q){
+      var tag = String(q.title).toUpperCase();
+      return '<div class="qr2"><span class="qn">' + esc(q.title) + '</span><span class="qk">' + (q.required ? 'Wajib' : 'Pilihan') + '</span>' +
+        '<button type="button" class="tc" data-copy="' + esc('<<' + tag + '>>') + '" title="Klik untuk salin">' + esc('<<' + tag + '>>') + ic('copy', 12) + '</button></div>';
+    };
+    h += setBlock('Soalan dalam borang', 'sliders',
+      '<p class="hint" style="margin:0 0 10px">Senarai ini dibaca terus daripada borang Google anda, jadi sentiasa terkini.</p>' +
+      '<div class="qlist">' + (d.formQs || []).map(qrow).join('') + '</div>' +
+      '<div class="row"><a class="btn sec" href="' + esc(ev.formEditUrl) + '">' + ic('edit', 16) + 'Tambah atau ubah soalan di Google Form</a>' +
+      '<button class="btn sec" onclick="refresh()">' + ic('refresh', 16) + 'Muat semula senarai</button></div>' +
+      '<p class="hint">Soalan baharu yang anda tambah di Google Form akan muncul di sini, dalam panduan tag, dan sebagai lajur dalam PDF senarai kehadiran.</p>', true);
+  } else {
+    h += setBlock('Tetapan borang', 'sliders',
+      '<label for="e_medan">Soalan tambahan (satu baris satu soalan, tambah * jika wajib)</label>' +
+      '<textarea id="e_medan">' + esc(ev.medanTambahan) + '</textarea>' +
+      '<p class="hint">Soalan Nama Penuh dan Emel sentiasa ada. Tajuk soalan menjadi nama tag dalam templat.</p><div class="row"><button class="btn" onclick="saveSet(\'borang\')">' + ic('save', 16) + 'Simpan tetapan borang</button></div>', true);
+  }
   h += '</div></section>';
 
   /* 5. automatik */
