@@ -2,6 +2,10 @@
 
 Versi semasa dipaparkan di bahagian bawah halaman Sijilkan. Bandingkan dengan versi terkini di bawah. Jika nombor anda lebih rendah, kemas kini mengikut panduan dalam `pemasangan/PANDUAN.md`.
 
+## 1.1.4 (10 Disember 2026)
+
+- Kotak teks hebahan WhatsApp dipertinggi supaya keseluruhan teks kelihatan tanpa menatal.
+
 ## 1.1.3 (10 Disember 2026)
 
 - Selepas borang dicipta, bahagian "Soalan dalam borang" membaca senarai soalan terus daripada borang Google (nama, wajib atau pilihan, tag). Panduan tag dan lajur PDF senarai kehadiran turut mengikut soalan sebenar, termasuk soalan yang ditambah terus dalam Google Form.
