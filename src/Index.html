@@ -435,9 +435,9 @@ function venueFields(p, mod, tempat){
     '<input id="' + p + '_tempat" value="' + esc(tempat || '') + '" placeholder="' + esc(MODS[mod][1]) + '"></div></div>';
 }
 function speakerFields(p, penceramah, penganjur){
-  return '<div class="grid"><div style="grid-column:span 3"><label for="' + p + '_penc">Penceramah (nama dan jawatan)</label>' +
+  return '<div class="grid"><div style="grid-column:span 3"><label for="' + p + '_penc">Penceramah (nama dan jawatan, jika ada)</label>' +
     '<input id="' + p + '_penc" value="' + esc(penceramah || '') + '" placeholder="Cth: Dr. Aminah binti Ali, Pegawai Farmasi Kanan"></div>' +
-    '<div style="grid-column:span 3"><label for="' + p + '_pjr">Penganjur</label>' +
+    '<div style="grid-column:span 3"><label for="' + p + '_pjr">Penganjur (jika ada)</label>' +
     '<input id="' + p + '_pjr" value="' + esc(penganjur || '') + '" placeholder="Cth: Unit Farmasi Klinikal, Hospital Kajang"></div></div>';
 }
 function venueSwap(p){
@@ -468,8 +468,6 @@ function createEv(){
   var d = { tajuk: $('n_tajuk').value, tarikh: $('n_tarikh').value, mula: $('n_mula').value, tamat: $('n_tamat').value,
             mata: $('n_mata').value, mod: $('n_mod').value, tempat: $('n_tempat').value, penceramah: $('n_penc').value, penganjur: $('n_pjr').value, copyFrom: $('n_copy') ? $('n_copy').value : '' };
   if (!d.tajuk.trim()) return toast('Isi tajuk program dahulu', true);
-  if (!d.penceramah.trim()) return toast('Isi nama penceramah', true);
-  if (!d.penganjur.trim()) return toast('Isi nama penganjur', true);
   call('Mencipta program dan folder…', 'apiCreateEvent', d).then(function(x){
     S.events.unshift({ id: x.ev.id }); show(x); toast('Program dicipta');
   });
@@ -899,8 +897,6 @@ function saveSet(kind){
   else if (kind === 'borang') p = { medanTambahan: $('e_medan').value };
   else if (kind === 'emel') p = { namaPengirim: $('e_pengirim').value, subjekEmel: $('e_subjek').value, badanEmel: $('e_badan').value };
   if (kind === 'sesi' && !String(p.tajuk).trim()) return toast('Tajuk tidak boleh kosong', true);
-  if (kind === 'sesi' && !p.penceramah.trim()) return toast('Isi nama penceramah', true);
-  if (kind === 'sesi' && !p.penganjur.trim()) return toast('Isi nama penganjur', true);
   call('Menyimpan…', 'apiUpdateEvent', S.cur, p).then(function(d){ show(d); toast('Disimpan'); });
 }
 function removeEv(){

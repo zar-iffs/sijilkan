@@ -2,9 +2,13 @@
 
 Versi semasa dipaparkan di bahagian bawah halaman Sijilkan. Bandingkan dengan versi terkini di bawah. Jika nombor anda lebih rendah, kemas kini mengikut panduan dalam `pemasangan/PANDUAN.md`.
 
+## 1.2.1 (14 Disember 2026)
+
+- Penceramah dan Penganjur ialah medan pilihan (bukan wajib). Jika kosong, barisnya tidak muncul dalam hebahan.
+
 ## 1.2.0 (14 Disember 2026)
 
-- Medan wajib Penceramah dan Penganjur pada program (borang program baharu dan Maklumat program). Tag templat baharu: PENCERAMAH, PENGANJUR.
+- Medan Penceramah dan Penganjur pada program (borang program baharu dan Maklumat program). Tag templat baharu: PENCERAMAH, PENGANJUR.
 - Teks hebahan memaparkan Penceramah dan Penganjur dalam butiran.
 - Jika "Sertakan pautan kehadiran" dinyahtanda, hebahan menyatakan pautan kehadiran akan diberikan pada akhir sesi.
 

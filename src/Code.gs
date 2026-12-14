@@ -8,7 +8,7 @@
  */
 
 const APP_NAME = 'Sijilkan';
-const VERSION = '1.2.0'; /* naikkan setiap kali ada perubahan, dan catat dalam CHANGELOG.md */
+const VERSION = '1.2.1'; /* naikkan setiap kali ada perubahan, dan catat dalam CHANGELOG.md */
 const TZ = 'Asia/Kuala_Lumpur';
 const F_NAMA = 'Nama Penuh';
 const F_EMEL = 'Emel';
