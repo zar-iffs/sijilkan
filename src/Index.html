@@ -168,7 +168,7 @@ details.plain summary{cursor:pointer;font-weight:600;font-size:13.5px;color:var(
 .inset{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:14px;margin-top:18px}
 .inset h3{font:600 14px var(--sans);margin:0 0 12px;display:flex;align-items:center;gap:8px}
 .inset textarea{background:#fff;min-height:150px;margin-top:8px}
-#heb{min-height:480px}
+#heb{min-height:560px}
 .note{border-radius:10px;padding:11px 13px;font-size:13.5px;margin-top:12px;background:var(--warnbg);color:#5C3C00}
 .note.ok{background:var(--okbg);color:#14532D}
 .tagres{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
@@ -434,6 +434,12 @@ function venueFields(p, mod, tempat){
     '<div style="grid-column:span 2"><label for="' + p + '_tempat" id="' + p + '_tl">' + MODS[mod][0] + '</label>' +
     '<input id="' + p + '_tempat" value="' + esc(tempat || '') + '" placeholder="' + esc(MODS[mod][1]) + '"></div></div>';
 }
+function speakerFields(p, penceramah, penganjur){
+  return '<div class="grid"><div style="grid-column:span 3"><label for="' + p + '_penc">Penceramah (nama dan jawatan)</label>' +
+    '<input id="' + p + '_penc" value="' + esc(penceramah || '') + '" placeholder="Cth: Dr. Aminah binti Ali, Pegawai Farmasi Kanan"></div>' +
+    '<div style="grid-column:span 3"><label for="' + p + '_pjr">Penganjur</label>' +
+    '<input id="' + p + '_pjr" value="' + esc(penganjur || '') + '" placeholder="Cth: Unit Farmasi Klinikal, Hospital Kajang"></div></div>';
+}
 function venueSwap(p){
   var m = MODS[$(p + '_mod').value] || MODS.fizikal;
   $(p + '_tl').textContent = m[0]; $(p + '_tempat').placeholder = m[1];
@@ -449,7 +455,7 @@ function newForm(){
     '<div><label for="n_mula">Mula</label><input id="n_mula" type="time" value="14:30"></div>' +
     '<div><label for="n_tamat">Tamat</label><input id="n_tamat" type="time" value="17:00"></div>' +
     '<div><label for="n_mata">Mata CPD (jika ada)</label><input id="n_mata" placeholder="Cth: 5"></div></div>' +
-    venueFields('n', 'fizikal', '') +
+    venueFields('n', 'fizikal', '') + speakerFields('n', '', '') +
     (S.events.length ? '<label for="n_copy">Guna semula templat dan tetapan daripada program lepas</label><select id="n_copy">' + opts + '</select>' +
       '<p class="hint">Sesuai untuk program berulang: templat sijil disalin dan anda hanya kemas kini senarai topik.</p>' : '') +
     '<div class="row"><button class="btn lg" onclick="createEv()">Cipta program' + ic('right', 18) + '</button></div></div></div>';
@@ -460,8 +466,10 @@ function newForm(){
 
 function createEv(){
   var d = { tajuk: $('n_tajuk').value, tarikh: $('n_tarikh').value, mula: $('n_mula').value, tamat: $('n_tamat').value,
-            mata: $('n_mata').value, mod: $('n_mod').value, tempat: $('n_tempat').value, copyFrom: $('n_copy') ? $('n_copy').value : '' };
+            mata: $('n_mata').value, mod: $('n_mod').value, tempat: $('n_tempat').value, penceramah: $('n_penc').value, penganjur: $('n_pjr').value, copyFrom: $('n_copy') ? $('n_copy').value : '' };
   if (!d.tajuk.trim()) return toast('Isi tajuk program dahulu', true);
+  if (!d.penceramah.trim()) return toast('Isi nama penceramah', true);
+  if (!d.penganjur.trim()) return toast('Isi nama penganjur', true);
   call('Mencipta program dan folder…', 'apiCreateEvent', d).then(function(x){
     S.events.unshift({ id: x.ev.id }); show(x); toast('Program dicipta');
   });
@@ -477,9 +485,9 @@ function tagGuide(d){
   var chip = function(t, cls){ var raw = '<<' + t + '>>';
     return '<button type="button" class="tc ' + (cls || '') + '" data-copy="' + esc(raw) + '" title="Klik untuk salin">' + esc(raw) + ic('copy', 12) + '</button>'; };
   var rows = '<div class="tg-r"><dt>Nama peserta</dt><dd>' + chip('NAMA PENUH', 'req') + '<small>wajib</small></dd></div>' +
-    '<div class="tg-r"><dt>Maklumat program</dt><dd>' + ['TAJUK', 'TARIKH', 'MASA', 'TEMPAT', 'MATA', 'NO SIJIL'].map(function(t){ return chip(t); }).join('') + '</dd></div>';
+    '<div class="tg-r"><dt>Maklumat program</dt><dd>' + ['TAJUK', 'TARIKH', 'MASA', 'TEMPAT', 'PENCERAMAH', 'PENGANJUR', 'MATA', 'NO SIJIL'].map(function(t){ return chip(t); }).join('') + '</dd></div>';
   if (d.extras.length) rows += '<div class="tg-r"><dt>Daripada borang</dt><dd>' + d.extras.map(function(x){ return chip(String(x).toUpperCase()); }).join('') + '</dd></div>';
-  var n = 6 + d.extras.length;
+  var n = 8 + d.extras.length;
   return '<details class="tg"><summary><span class="tg-t">Tag untuk templat</span><span class="tg-s">' + chip('NAMA PENUH', 'req') + '<small>wajib</small></span>' +
     '<span class="tg-m">Lihat semua ' + (n + 1) + ' tag</span><span class="chev">' + ic('right', 16) + '</span></summary>' +
     '<div class="tg-h">Taip tag ini di tempat data hendak diisi dalam templat. Klik sesuatu tag untuk menyalinnya.</div>' + rows + '</details>';
@@ -521,16 +529,21 @@ function hebahan(d){
     if (mesra) {
       r.push('\uD83D\uDCC5 ' + tarikh); r.push('\uD83D\uDD52 ' + masa);
       if (tempat) r.push((mod === 'fizikal' ? '\uD83D\uDCCD ' : '\uD83D\uDCBB ') + tempat);
+      if (ev.penceramah) r.push('\uD83C\uDF99\uFE0F ' + ev.penceramah);
+      if (ev.penganjur) r.push('\uD83C\uDFE2 ' + ev.penganjur);
       if (ev.mata) r.push('\uD83C\uDFC5 ' + ev.mata + ' mata CPD');
     } else {
       r.push('Tarikh: ' + tarikh); r.push('Masa: ' + masa);
       if (tempat) r.push(lbl + ': ' + tempat);
+      if (ev.penceramah) r.push('Penceramah: ' + ev.penceramah);
+      if (ev.penganjur) r.push('Penganjur: ' + ev.penganjur);
       if (ev.mata) r.push('Mata CPD: ' + ev.mata);
     }
     return r.join('\n');
   }
   function blokLink(){ return link ? (mesra ? '\uD83D\uDD17 Sertai sesi:\n' : 'Pautan sesi:\n') + link : ''; }
   function blokHadir(ayat){
+    if (!H.hadir) return mesra ? '\u2705 Pautan kehadiran (e-sijil dihantar ke emel) akan diberikan pada akhir sesi.' : 'Kehadiran dan e-sijil:\nPautan kehadiran akan diberikan pada akhir sesi.';
     return form ? (mesra ? '\u2705 ' : '') + (mesra ? 'Isi kehadiran (e-sijil dihantar ke emel):' : 'Kehadiran dan e-sijil:\n' + ayat) + '\n' + form : '';
   }
   var ayatHadir = 'Isi borang kehadiran di pautan berikut. E-sijil akan dihantar ke emel anda.';
@@ -599,7 +612,7 @@ function show(d){
       '<div><label for="e_tarikh">Tarikh</label><input id="e_tarikh" type="date" value="' + esc(ev.tarikh) + '"></div>' +
       '<div><label for="e_mula">Mula</label><input id="e_mula" type="time" value="' + esc(ev.mula) + '"></div>' +
       '<div><label for="e_tamat">Tamat</label><input id="e_tamat" type="time" value="' + esc(ev.tamat) + '"></div></div>' +
-      venueFields('e', ev.mod, ev.tempat) +
+      venueFields('e', ev.mod, ev.tempat) + speakerFields('e', ev.penceramah, ev.penganjur) +
       '<div class="row"><button class="btn" onclick="saveSet(\'sesi\')">' + ic('save', 16) + 'Simpan</button>' +
       '<button class="btn danger" onclick="removeEv()">' + ic('trash', 16) + 'Padam program</button></div>') +
     '</div></section>';
@@ -881,11 +894,13 @@ function manual(){
 }
 function saveSet(kind){
   var p = {};
-  if (kind === 'sesi') p = { tajuk: $('e_tajuk').value, tarikh: $('e_tarikh').value, mula: $('e_mula').value, tamat: $('e_tamat').value, mod: $('e_mod').value, tempat: $('e_tempat').value };
+  if (kind === 'sesi') p = { tajuk: $('e_tajuk').value, tarikh: $('e_tarikh').value, mula: $('e_mula').value, tamat: $('e_tamat').value, mod: $('e_mod').value, tempat: $('e_tempat').value, penceramah: $('e_penc').value, penganjur: $('e_pjr').value };
   else if (kind === 'sijil') p = { mata: $('e_mata').value, prefixSijil: $('e_prefix').value, uppercase: $('e_upper').checked };
   else if (kind === 'borang') p = { medanTambahan: $('e_medan').value };
   else if (kind === 'emel') p = { namaPengirim: $('e_pengirim').value, subjekEmel: $('e_subjek').value, badanEmel: $('e_badan').value };
   if (kind === 'sesi' && !String(p.tajuk).trim()) return toast('Tajuk tidak boleh kosong', true);
+  if (kind === 'sesi' && !p.penceramah.trim()) return toast('Isi nama penceramah', true);
+  if (kind === 'sesi' && !p.penganjur.trim()) return toast('Isi nama penganjur', true);
   call('Menyimpan…', 'apiUpdateEvent', S.cur, p).then(function(d){ show(d); toast('Disimpan'); });
 }
 function removeEv(){

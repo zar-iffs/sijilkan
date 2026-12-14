@@ -8,7 +8,7 @@
  */
 
 const APP_NAME = 'Sijilkan';
-const VERSION = '1.1.4'; /* naikkan setiap kali ada perubahan, dan catat dalam CHANGELOG.md */
+const VERSION = '1.2.0'; /* naikkan setiap kali ada perubahan, dan catat dalam CHANGELOG.md */
 const TZ = 'Asia/Kuala_Lumpur';
 const F_NAMA = 'Nama Penuh';
 const F_EMEL = 'Emel';
@@ -30,7 +30,7 @@ const LOG_KEYS = ['masa', 'acaraId', 'responseId', 'nama', 'emel', 'noSijil', 's
 const BULAN = ['Januari', 'Februari', 'Mac', 'April', 'Mei', 'Jun', 'Julai', 'Ogos',
   'September', 'Oktober', 'November', 'Disember'];
 const ST = { OK: 'DIHANTAR', FAIL: 'GAGAL', BUSY: 'PROSES', DUP: 'DUPLIKAT' };
-const EDITABLE = ['tajuk', 'tarikh', 'mula', 'tamat', 'mod', 'tempat', 'mata', 'prefixSijil', 'uppercase', 'namaPengirim',
+const EDITABLE = ['tajuk', 'tarikh', 'mula', 'tamat', 'mod', 'tempat', 'penceramah', 'penganjur', 'mata', 'prefixSijil', 'uppercase', 'namaPengirim',
   'subjekEmel', 'badanEmel', 'medanTambahan', 'meetUrl'];
 const SLIDES_MIME = 'application/vnd.google-apps.presentation';
 
@@ -83,6 +83,8 @@ function apiCreateEvent(d) {
     tamat: hhmm_(d.tamat || '17:00'),
     mod: modOf_(d.mod),
     tempat: String(d.tempat || '').trim(),
+    penceramah: String(d.penceramah || '').trim(),
+    penganjur: String(d.penganjur || '').trim(),
     mata: d.mata || '',
     prefixSijil: d.prefixSijil || '',
     uppercase: true,
@@ -157,6 +159,8 @@ function apiUpdateEvent(id, patch) {
   if (patch && patch.tamat) ev.tamat = hhmm_(patch.tamat);
   ev.mod = modOf_(ev.mod);
   ev.tempat = String(ev.tempat || '').trim();
+  ev.penceramah = String(ev.penceramah || '').trim();
+  ev.penganjur = String(ev.penganjur || '').trim();
   ev.uppercase = isOn_(ev.uppercase);
   saveEvent_(ev);
   return apiGetEvent(id);
@@ -592,6 +596,7 @@ function valuesFor_(ev, ans, no) {
     'TARIKH': tarikhMelayu_(ev.tarikh),
     'MASA': masaRange_(ev),
     'TEMPAT': tempatText_(ev), 'PLATFORM': tempatText_(ev),
+    'PENCERAMAH': ev.penceramah || '', 'PENGANJUR': ev.penganjur || '',
     'MATA': ev.mata || '', 'MATA CPD': ev.mata || '',
     'NO SIJIL': no || '', 'NO. SIJIL': no || '',
     'TARIKH HARI INI': tarikhMelayu_(Utilities.formatDate(new Date(), TZ, 'yyyy-MM-dd'))
